@@ -95,7 +95,7 @@ class _CAccordionState extends State<CAccordion> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: tokens.background,
+        color: tokens.layer01,
         border: Border(
           top: BorderSide(color: tokens.borderSubtle01),
           bottom: index == widget.props.items.length - 1
