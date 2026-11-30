@@ -454,43 +454,19 @@ class _AuthTabState extends State<_AuthTab> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                'Username',
-                                style: TypeScale.label01.copyWith(
-                                  color: tokens.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(
-                                height: Spacing.v8px05remSpacing03,
-                              ),
-                              _ControlledTextField(
-                                key: ValueKey(
-                                  'basic-username-${widget.username}',
-                                ),
-                                initialValue: widget.username,
-                                semanticLabel: 'Username',
-                                hint: 'Username',
+                              _basicAuthFieldRow(
+                                tokens: tokens,
+                                label: 'Username',
+                                value: widget.username,
                                 onChanged: widget.onUsernameChanged,
                               ),
                               const SizedBox(
-                                height: Spacing.v24px15remSpacing06,
+                                height: Spacing.v16px1remSpacing05,
                               ),
-                              Text(
-                                'Password',
-                                style: TypeScale.label01.copyWith(
-                                  color: tokens.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(
-                                height: Spacing.v8px05remSpacing03,
-                              ),
-                              _ControlledTextField(
-                                key: ValueKey(
-                                  'basic-password-${widget.password}',
-                                ),
-                                initialValue: widget.password,
-                                semanticLabel: 'Password',
-                                hint: 'Password',
+                              _basicAuthFieldRow(
+                                tokens: tokens,
+                                label: 'Password',
+                                value: widget.password,
                                 obscureText: true,
                                 onChanged: widget.onPasswordChanged,
                               ),
@@ -601,6 +577,38 @@ class _AuthTabState extends State<_AuthTab> {
       icon: selected
           ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
           : null,
+    );
+  }
+
+  Widget _basicAuthFieldRow({
+    required AppThemeTokens tokens,
+    required String label,
+    required String value,
+    required ValueChanged<String> onChanged,
+    bool obscureText = false,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            label,
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Expanded(
+          child: _ControlledTextField(
+            key: ValueKey('basic-${label.toLowerCase()}-$value'),
+            initialValue: value,
+            semanticLabel: label,
+            hint: label,
+            obscureText: obscureText,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
     );
   }
 }
