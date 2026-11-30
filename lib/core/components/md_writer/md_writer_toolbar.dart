@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:apidash/core/carbon.dart' hide Theme;
 
+enum CMdWriterViewMode { editor, preview }
+
 class CMdWriterToolbar extends StatelessWidget {
   const CMdWriterToolbar({
     super.key,
@@ -13,6 +15,8 @@ class CMdWriterToolbar extends StatelessWidget {
     required this.onNumberedList,
     required this.onQuote,
     required this.onCode,
+    required this.viewMode,
+    required this.onViewModeChanged,
     this.compact = false,
   });
 
@@ -24,6 +28,8 @@ class CMdWriterToolbar extends StatelessWidget {
   final VoidCallback onNumberedList;
   final VoidCallback onQuote;
   final VoidCallback onCode;
+  final CMdWriterViewMode viewMode;
+  final ValueChanged<CMdWriterViewMode> onViewModeChanged;
   final bool compact;
 
   @override
@@ -56,6 +62,8 @@ class CMdWriterToolbar extends StatelessWidget {
   }
 
   List<Widget> _buttons(BuildContext context) {
+    final tokens = context.tokens;
+
     return [
       _button(context, 'Heading', CIcons.textCreation, onHeading),
       _button(context, 'Bold', CIcons.textBold, onBold),
@@ -65,7 +73,39 @@ class CMdWriterToolbar extends StatelessWidget {
       _button(context, 'Numbered list', CIcons.listNumbered, onNumberedList),
       _button(context, 'Quote', CIcons.quotes, onQuote),
       _button(context, 'Code block', CIcons.code, onCode),
+      Container(width: 1, height: 16, color: tokens.borderSubtle01),
+      _modeButton(context, 'Editor', CIcons.edit, CMdWriterViewMode.editor),
+      _modeButton(context, 'Preview', CIcons.view, CMdWriterViewMode.preview),
     ];
+  }
+
+  Widget _modeButton(
+    BuildContext context,
+    String tooltip,
+    IconData icon,
+    CMdWriterViewMode mode,
+  ) {
+    final tokens = context.tokens;
+    final active = viewMode == mode;
+
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: tooltip,
+        child: CButton.icon(
+          kind: active ? CButtonKind.tertiary : CButtonKind.ghost,
+          size: CButtonSize.sm,
+          onTap: () => onViewModeChanged(mode),
+          icon: Icon(
+            icon,
+            size: 16,
+            color: active ? tokens.iconPrimary : tokens.iconSecondary,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _button(
