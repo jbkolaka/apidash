@@ -33,7 +33,7 @@ class _WorkSpaceState extends State<WorkSpace> {
   String? _selectedEnvironment;
   bool _isLoading = false;
   bool _isCollectionsVisible = true;
-  bool _isResponseVisible = true;
+  bool _isResponseVisible = false;
   bool _isAiShellVisible = false;
   bool _isAiShellMaximized = false;
   double _aiShellWidth = 380.0;
@@ -222,43 +222,56 @@ class _WorkSpaceState extends State<WorkSpace> {
           onSave: _saveActiveRequest,
         ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.tokens.layer01,
-                    border: Border(
-                      bottom: BorderSide(color: context.tokens.borderSubtle01),
-                    ),
-                  ),
-                  child: WorkSpaceConfigTabs(
-                    request: request,
-                    onQueryParamsChanged: (items) => _updateActiveRequest(
-                      request.copyWith(queryParams: items),
-                    ),
-                    onHeadersChanged: (items) =>
-                        _updateActiveRequest(request.copyWith(headers: items)),
-                    onAuthTypeChanged: (type) =>
-                        _updateActiveRequest(request.copyWith(authType: type)),
-                    onBearerTokenChanged: (token) => _updateActiveRequest(
-                      request.copyWith(bearerToken: token),
-                    ),
-                    onBodyTypeChanged: (type) =>
-                        _updateActiveRequest(request.copyWith(bodyType: type)),
-                    onBodyChanged: (body) =>
-                        _updateActiveRequest(request.copyWith(rawBody: body)),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tokens = context.tokens;
+              final configPanel = Container(
+                decoration: BoxDecoration(
+                  color: tokens.layer01,
+                  border: Border(
+                    bottom: BorderSide(color: tokens.borderSubtle01),
                   ),
                 ),
-              ),
-              if (_isResponseVisible)
-                Expanded(
-                  child: WorkSpaceResponseViewer(
-                    response: _responses[request.id],
+                child: WorkSpaceConfigTabs(
+                  request: request,
+                  onQueryParamsChanged: (items) => _updateActiveRequest(
+                    request.copyWith(queryParams: items),
                   ),
+                  onHeadersChanged: (items) =>
+                      _updateActiveRequest(request.copyWith(headers: items)),
+                  onAuthTypeChanged: (type) =>
+                      _updateActiveRequest(request.copyWith(authType: type)),
+                  onBearerTokenChanged: (token) => _updateActiveRequest(
+                    request.copyWith(bearerToken: token),
+                  ),
+                  onBodyTypeChanged: (type) =>
+                      _updateActiveRequest(request.copyWith(bodyType: type)),
+                  onBodyChanged: (body) =>
+                      _updateActiveRequest(request.copyWith(rawBody: body)),
                 ),
-            ],
+              );
+
+              if (!_isResponseVisible) return configPanel;
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  configPanel,
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: constraints.maxHeight * 0.5,
+                    child: Container(
+                      decoration: BoxDecoration(color: tokens.layer01),
+                      child: WorkSpaceResponseViewer(
+                        response: _responses[request.id],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
