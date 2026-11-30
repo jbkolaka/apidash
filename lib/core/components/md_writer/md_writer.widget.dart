@@ -14,15 +14,19 @@ final writer = CMdWriter();
 ```
 ''';
 
+enum CMdWriterViewMode { split, editor, preview }
+
 class CMdWriter extends StatefulWidget {
   const CMdWriter({
     super.key,
     this.initialMarkdown = _sampleMarkdown,
     this.onChanged,
+    this.compact = false,
   });
 
   final String initialMarkdown;
   final ValueChanged<String>? onChanged;
+  final bool compact;
 
   @override
   State<CMdWriter> createState() => _CMdWriterState();
@@ -31,6 +35,7 @@ class CMdWriter extends StatefulWidget {
 class _CMdWriterState extends State<CMdWriter> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
+  CMdWriterViewMode _viewMode = CMdWriterViewMode.split;
 
   @override
   void initState() {
@@ -49,6 +54,12 @@ class _CMdWriterState extends State<CMdWriter> {
   void _emit() {
     widget.onChanged?.call(_controller.text);
     setState(() {});
+  }
+
+  void _toggleViewMode(CMdWriterViewMode mode) {
+    setState(() {
+      _viewMode = _viewMode == mode ? CMdWriterViewMode.split : mode;
+    });
   }
 
   void _replace(String text, TextSelection selection) {
@@ -137,6 +148,7 @@ class _CMdWriterState extends State<CMdWriter> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final compact = widget.compact;
 
     return Container(
       decoration: BoxDecoration(
@@ -146,8 +158,9 @@ class _CMdWriterState extends State<CMdWriter> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(tokens),
+          _buildHeader(tokens, compact),
           CMdWriterToolbar(
+            compact: compact,
             onHeading: () => _prefixLines('# '),
             onBold: () => _wrap('**', '**', 'bold text'),
             onItalic: () => _wrap('*', '*', 'italic text'),
@@ -157,71 +170,148 @@ class _CMdWriterState extends State<CMdWriter> {
             onQuote: () => _prefixLines('> '),
             onCode: _codeBlock,
           ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final stacked = constraints.maxWidth < 900;
-                return stacked
-                    ? Column(
-                        children: [
-                          Expanded(child: _buildEditor(tokens)),
-                          Container(height: 1, color: tokens.borderSubtle01),
-                          Expanded(
-                            child: CMdWriterPreview(data: _controller.text),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(child: _buildEditor(tokens)),
-                          Container(width: 1, color: tokens.borderSubtle01),
-                          Expanded(
-                            child: CMdWriterPreview(data: _controller.text),
-                          ),
-                        ],
-                      );
-              },
-            ),
-          ),
+          Expanded(child: _buildContent(tokens, compact)),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(AppThemeTokens tokens) {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.v16px1remSpacing05,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.layer01,
-        border: Border(bottom: BorderSide(color: tokens.borderSubtle01)),
-      ),
-      child: Row(
-        children: [
-          Icon(CIcons.document, size: 16, color: tokens.iconPrimary),
-          const SizedBox(width: Spacing.v8px05remSpacing03),
-          CText(
-            data: 'Markdown writer',
-            style: TypeScale.heading02.copyWith(color: tokens.textPrimary),
+  Widget _buildContent(AppThemeTokens tokens, bool compact) {
+    if (_viewMode == CMdWriterViewMode.editor) {
+      return _buildEditor(tokens, compact);
+    }
+    if (_viewMode == CMdWriterViewMode.preview) {
+      return CMdWriterPreview(data: _controller.text, compact: compact);
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked = constraints.maxWidth < 900;
+        final divider = Container(
+          width: stacked ? null : 1,
+          height: stacked ? 1 : null,
+          color: tokens.borderSubtle01,
+        );
+
+        return stacked
+            ? Column(
+                children: [
+                  Expanded(child: _buildEditor(tokens, compact)),
+                  divider,
+                  Expanded(
+                    child: CMdWriterPreview(
+                      data: _controller.text,
+                      compact: compact,
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: _buildEditor(tokens, compact)),
+                  divider,
+                  Expanded(
+                    child: CMdWriterPreview(
+                      data: _controller.text,
+                      compact: compact,
+                    ),
+                  ),
+                ],
+              );
+      },
+    );
+  }
+
+  Widget _buildHeader(AppThemeTokens tokens, bool compact) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showCount = !compact && constraints.maxWidth >= 420;
+
+        return Container(
+          height: compact ? 32 : 48,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
           ),
-          const Spacer(),
-          CText(
-            data: '${_controller.text.length} characters',
-            style: TypeScale.caption01.copyWith(color: tokens.textHelper),
+          decoration: BoxDecoration(
+            color: tokens.layer01,
+            border: Border(bottom: BorderSide(color: tokens.borderSubtle01)),
           ),
-        ],
+          child: Row(
+            children: [
+              Icon(CIcons.document, size: 16, color: tokens.iconPrimary),
+              if (!compact) ...[
+                const SizedBox(width: Spacing.v8px05remSpacing03),
+                Flexible(
+                  child: CText(
+                    data: 'Markdown writer',
+                    overflow: TextOverflow.ellipsis,
+                    style: TypeScale.heading02.copyWith(
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+              const Spacer(),
+              if (showCount) ...[
+                CText(
+                  data: '${_controller.text.length} characters',
+                  style: TypeScale.caption01.copyWith(color: tokens.textHelper),
+                ),
+                const SizedBox(width: Spacing.v8px05remSpacing03),
+              ],
+              _buildViewToggle(tokens),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildViewToggle(AppThemeTokens tokens) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _modeButton(tokens, 'Editor', CIcons.edit, CMdWriterViewMode.editor),
+        const SizedBox(width: Spacing.v4px025remSpacing02),
+        _modeButton(tokens, 'Preview', CIcons.view, CMdWriterViewMode.preview),
+      ],
+    );
+  }
+
+  Widget _modeButton(
+    AppThemeTokens tokens,
+    String tooltip,
+    IconData icon,
+    CMdWriterViewMode mode,
+  ) {
+    final active = _viewMode == mode;
+
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: tooltip,
+        child: CButton.icon(
+          kind: active ? CButtonKind.tertiary : CButtonKind.ghost,
+          size: CButtonSize.sm,
+          onTap: () => _toggleViewMode(mode),
+          icon: Icon(
+            icon,
+            size: 16,
+            color: active ? tokens.iconPrimary : tokens.iconSecondary,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildEditor(AppThemeTokens tokens) {
+  Widget _buildEditor(AppThemeTokens tokens, bool compact) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 40,
+          height: compact ? 32 : 40,
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.v16px1remSpacing05,
           ),
@@ -246,6 +336,7 @@ class _CMdWriterState extends State<CMdWriter> {
             minLines: null,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
+            textAlignVertical: TextAlignVertical.top,
             cursorColor: tokens.focus,
             style: TypeScale.bodyCompact01.copyWith(color: tokens.textPrimary),
             decoration: InputDecoration(
