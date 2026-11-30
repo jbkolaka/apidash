@@ -1,0 +1,41 @@
+import 'package:apidash/core/carbon.dart';
+import 'package:apidash/features/workspace/screen/work_space.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('auth type uses CMenu with divider-only groups', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: WorkSpace())),
+    );
+
+    await tester.tap(find.text('Authorization'));
+    await tester.pump();
+    await tester.tap(find.text('Akamai EdgeGrid'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CMenu), findsOneWidget);
+    final menu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(menu.props.items.whereType<CMenuDivider>().length, 2);
+    expect(find.text('Standard Types'), findsNothing);
+    expect(find.text('Specific/Vendor Types'), findsNothing);
+    expect(find.text('Other'), findsNothing);
+    expect(find.text('OAuth 2.0'), findsOneWidget);
+    expect(find.text('AWS Signature'), findsOneWidget);
+    expect(find.text('No Auth'), findsOneWidget);
+
+    await tester.tap(find.text('No Auth'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CMenu), findsNothing);
+    expect(find.text('No Auth'), findsOneWidget);
+  });
+}
