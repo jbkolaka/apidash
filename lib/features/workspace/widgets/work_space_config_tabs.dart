@@ -373,34 +373,6 @@ class _AuthTabState extends State<_AuthTab> {
                             ),
                           ),
                         ),
-                        if (widget.authType ==
-                            WorkspaceAuthType.bearerToken) ...[
-                          const SizedBox(height: Spacing.v24px15remSpacing06),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 480),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  'Token',
-                                  style: TypeScale.label01.copyWith(
-                                    color: tokens.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: Spacing.v8px05remSpacing03,
-                                ),
-                                _ControlledTextField(
-                                  key: ValueKey(widget.token),
-                                  initialValue: widget.token,
-                                  semanticLabel: 'Token',
-                                  hint: 'Paste bearer token here',
-                                  onChanged: widget.onTokenChanged,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -454,8 +426,9 @@ class _AuthTabState extends State<_AuthTab> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _basicAuthFieldRow(
+                              _credentialFieldRow(
                                 tokens: tokens,
+                                keyPrefix: 'basic',
                                 label: 'Username',
                                 value: widget.username,
                                 onChanged: widget.onUsernameChanged,
@@ -463,12 +436,38 @@ class _AuthTabState extends State<_AuthTab> {
                               const SizedBox(
                                 height: Spacing.v16px1remSpacing05,
                               ),
-                              _basicAuthFieldRow(
+                              _credentialFieldRow(
                                 tokens: tokens,
+                                keyPrefix: 'basic',
                                 label: 'Password',
                                 value: widget.password,
                                 obscureText: true,
                                 onChanged: widget.onPasswordChanged,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.bearerToken)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'bearer',
+                                label: 'Token',
+                                value: widget.token,
+                                hint: 'Paste bearer token here',
+                                onChanged: widget.onTokenChanged,
                               ),
                             ],
                           ),
@@ -580,11 +579,13 @@ class _AuthTabState extends State<_AuthTab> {
     );
   }
 
-  Widget _basicAuthFieldRow({
+  Widget _credentialFieldRow({
     required AppThemeTokens tokens,
+    required String keyPrefix,
     required String label,
     required String value,
     required ValueChanged<String> onChanged,
+    String? hint,
     bool obscureText = false,
   }) {
     return Row(
@@ -604,10 +605,10 @@ class _AuthTabState extends State<_AuthTab> {
               maxWidth: Breakpoint.asideLeftMinWidth,
             ),
             child: _ControlledTextField(
-              key: ValueKey('basic-${label.toLowerCase()}-$value'),
+              key: ValueKey('$keyPrefix-${label.toLowerCase()}-$value'),
               initialValue: value,
               semanticLabel: label,
-              hint: label,
+              hint: hint ?? label,
               obscureText: obscureText,
               onChanged: onChanged,
             ),
