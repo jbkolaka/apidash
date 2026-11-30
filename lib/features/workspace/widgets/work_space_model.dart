@@ -45,6 +45,26 @@ extension WorkspaceApiKeyAddToX on WorkspaceApiKeyAddTo {
   };
 }
 
+enum WorkspaceDigestAlgorithm {
+  md5,
+  md5Sess,
+  sha256,
+  sha256Sess,
+  sha512256,
+  sha512256Sess,
+}
+
+extension WorkspaceDigestAlgorithmX on WorkspaceDigestAlgorithm {
+  String get label => switch (this) {
+    WorkspaceDigestAlgorithm.md5 => 'MD5',
+    WorkspaceDigestAlgorithm.md5Sess => 'MD5-sess',
+    WorkspaceDigestAlgorithm.sha256 => 'SHA-256',
+    WorkspaceDigestAlgorithm.sha256Sess => 'SHA-256-sess',
+    WorkspaceDigestAlgorithm.sha512256 => 'SHA-512-256',
+    WorkspaceDigestAlgorithm.sha512256Sess => 'SHA-512-256-sess',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -84,6 +104,15 @@ class WorkspaceRequest {
     this.apiKeyName = '',
     this.apiKeyValue = '',
     this.apiKeyAddTo = WorkspaceApiKeyAddTo.header,
+    this.digestUsername = '',
+    this.digestPassword = '',
+    this.digestRealm = '',
+    this.digestNonce = '',
+    this.digestAlgorithm = WorkspaceDigestAlgorithm.md5,
+    this.digestQop = '',
+    this.digestNonceCount = '',
+    this.digestClientNonce = '',
+    this.digestOpaque = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -101,6 +130,15 @@ class WorkspaceRequest {
   final String apiKeyName;
   final String apiKeyValue;
   final WorkspaceApiKeyAddTo apiKeyAddTo;
+  final String digestUsername;
+  final String digestPassword;
+  final String digestRealm;
+  final String digestNonce;
+  final WorkspaceDigestAlgorithm digestAlgorithm;
+  final String digestQop;
+  final String digestNonceCount;
+  final String digestClientNonce;
+  final String digestOpaque;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -118,6 +156,15 @@ class WorkspaceRequest {
     String? apiKeyName,
     String? apiKeyValue,
     WorkspaceApiKeyAddTo? apiKeyAddTo,
+    String? digestUsername,
+    String? digestPassword,
+    String? digestRealm,
+    String? digestNonce,
+    WorkspaceDigestAlgorithm? digestAlgorithm,
+    String? digestQop,
+    String? digestNonceCount,
+    String? digestClientNonce,
+    String? digestOpaque,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -135,6 +182,15 @@ class WorkspaceRequest {
       apiKeyName: apiKeyName ?? this.apiKeyName,
       apiKeyValue: apiKeyValue ?? this.apiKeyValue,
       apiKeyAddTo: apiKeyAddTo ?? this.apiKeyAddTo,
+      digestUsername: digestUsername ?? this.digestUsername,
+      digestPassword: digestPassword ?? this.digestPassword,
+      digestRealm: digestRealm ?? this.digestRealm,
+      digestNonce: digestNonce ?? this.digestNonce,
+      digestAlgorithm: digestAlgorithm ?? this.digestAlgorithm,
+      digestQop: digestQop ?? this.digestQop,
+      digestNonceCount: digestNonceCount ?? this.digestNonceCount,
+      digestClientNonce: digestClientNonce ?? this.digestClientNonce,
+      digestOpaque: digestOpaque ?? this.digestOpaque,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
