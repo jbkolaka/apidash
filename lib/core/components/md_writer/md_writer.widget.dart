@@ -4,7 +4,7 @@ import 'package:apidash/core/carbon.dart' hide Theme;
 
 const String _sampleMarkdown = '''# Carbon MD writer
 
-Write **Markdown** on the left and see the rendered result on the right.
+Write **Markdown** here and use the eye button to preview the rendered result.
 
 - Use the toolbar to format text
 - Links work with [flutter_markdown_plus](https://pub.dev/packages/flutter_markdown_plus)
@@ -13,8 +13,6 @@ Write **Markdown** on the left and see the rendered result on the right.
 final writer = CMdWriter();
 ```
 ''';
-
-enum CMdWriterViewMode { split, editor, preview }
 
 class CMdWriter extends StatefulWidget {
   const CMdWriter({
@@ -35,7 +33,7 @@ class CMdWriter extends StatefulWidget {
 class _CMdWriterState extends State<CMdWriter> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
-  CMdWriterViewMode _viewMode = CMdWriterViewMode.split;
+  CMdWriterViewMode _viewMode = CMdWriterViewMode.editor;
 
   @override
   void initState() {
@@ -56,10 +54,8 @@ class _CMdWriterState extends State<CMdWriter> {
     setState(() {});
   }
 
-  void _toggleViewMode(CMdWriterViewMode mode) {
-    setState(() {
-      _viewMode = _viewMode == mode ? CMdWriterViewMode.split : mode;
-    });
+  void _setViewMode(CMdWriterViewMode mode) {
+    setState(() => _viewMode = mode);
   }
 
   void _replace(String text, TextSelection selection) {
@@ -158,9 +154,11 @@ class _CMdWriterState extends State<CMdWriter> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(tokens, compact),
+          if (!compact) _buildHeader(tokens),
           CMdWriterToolbar(
             compact: compact,
+            viewMode: _viewMode,
+            onViewModeChanged: _setViewMode,
             onHeading: () => _prefixLines('# '),
             onBold: () => _wrap('**', '**', 'bold text'),
             onItalic: () => _wrap('*', '*', 'italic text'),
@@ -177,58 +175,20 @@ class _CMdWriterState extends State<CMdWriter> {
   }
 
   Widget _buildContent(AppThemeTokens tokens, bool compact) {
-    if (_viewMode == CMdWriterViewMode.editor) {
-      return _buildEditor(tokens, compact);
-    }
     if (_viewMode == CMdWriterViewMode.preview) {
       return CMdWriterPreview(data: _controller.text, compact: compact);
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked = constraints.maxWidth < 900;
-        final divider = Container(
-          width: stacked ? null : 1,
-          height: stacked ? 1 : null,
-          color: tokens.borderSubtle01,
-        );
-
-        return stacked
-            ? Column(
-                children: [
-                  Expanded(child: _buildEditor(tokens, compact)),
-                  divider,
-                  Expanded(
-                    child: CMdWriterPreview(
-                      data: _controller.text,
-                      compact: compact,
-                    ),
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(child: _buildEditor(tokens, compact)),
-                  divider,
-                  Expanded(
-                    child: CMdWriterPreview(
-                      data: _controller.text,
-                      compact: compact,
-                    ),
-                  ),
-                ],
-              );
-      },
-    );
+    return _buildEditor(tokens, compact);
   }
 
-  Widget _buildHeader(AppThemeTokens tokens, bool compact) {
+  Widget _buildHeader(AppThemeTokens tokens) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final showCount = !compact && constraints.maxWidth >= 420;
+        final showCount = constraints.maxWidth >= 420;
 
         return Container(
-          height: compact ? 32 : 48,
+          height: 48,
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.v16px1remSpacing05,
           ),
@@ -239,70 +199,25 @@ class _CMdWriterState extends State<CMdWriter> {
           child: Row(
             children: [
               Icon(CIcons.document, size: 16, color: tokens.iconPrimary),
-              if (!compact) ...[
-                const SizedBox(width: Spacing.v8px05remSpacing03),
-                Flexible(
-                  child: CText(
-                    data: 'Markdown writer',
-                    overflow: TextOverflow.ellipsis,
-                    style: TypeScale.heading02.copyWith(
-                      color: tokens.textPrimary,
-                    ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Flexible(
+                child: CText(
+                  data: 'Markdown writer',
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.heading02.copyWith(
+                    color: tokens.textPrimary,
                   ),
                 ),
-              ],
-              const Spacer(),
-              if (showCount) ...[
+              ),
+              if (showCount)
                 CText(
                   data: '${_controller.text.length} characters',
                   style: TypeScale.caption01.copyWith(color: tokens.textHelper),
                 ),
-                const SizedBox(width: Spacing.v8px05remSpacing03),
-              ],
-              _buildViewToggle(tokens),
             ],
           ),
         );
       },
-    );
-  }
-
-  Widget _buildViewToggle(AppThemeTokens tokens) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _modeButton(tokens, 'Editor', CIcons.edit, CMdWriterViewMode.editor),
-        const SizedBox(width: Spacing.v4px025remSpacing02),
-        _modeButton(tokens, 'Preview', CIcons.view, CMdWriterViewMode.preview),
-      ],
-    );
-  }
-
-  Widget _modeButton(
-    AppThemeTokens tokens,
-    String tooltip,
-    IconData icon,
-    CMdWriterViewMode mode,
-  ) {
-    final active = _viewMode == mode;
-
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        selected: active,
-        label: tooltip,
-        child: CButton.icon(
-          kind: active ? CButtonKind.tertiary : CButtonKind.ghost,
-          size: CButtonSize.sm,
-          onTap: () => _toggleViewMode(mode),
-          icon: Icon(
-            icon,
-            size: 16,
-            color: active ? tokens.iconPrimary : tokens.iconSecondary,
-          ),
-        ),
-      ),
     );
   }
 
