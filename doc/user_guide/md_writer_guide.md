@@ -8,7 +8,7 @@ Open any request in the workspace and select the **Docs** tab. The rendered Mark
 
 ## View modes
 
-One toggle button sits at the right end of the toolbar row. The writer opens in preview view, where the formatting icons are hidden and the button shows a pencil. Tap it to enter editor view: the formatting icons appear and the button changes to an eye. The editor and preview panes have no separate section headers.
+One toggle button sits at the right end of the toolbar row. The writer opens in preview view, where the formatting icons are hidden, the surrounding borders are removed, and the button shows a pencil. Tap it to enter editor view: the formatting icons and borders return, and the button changes to an eye. The editor and preview panes have no separate section headers.
 
 ## Run the standalone demo
 
