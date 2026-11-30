@@ -279,7 +279,7 @@ class _AuthTabState extends State<_AuthTab> {
     WorkspaceAuthType.ntlmAuthentication,
   ];
 
-  VoidCallback? _toggleAuthMenu;
+  bool _isAuthMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -330,13 +330,8 @@ class _AuthTabState extends State<_AuthTab> {
                           ),
                         ),
                         const SizedBox(height: Spacing.v8px05remSpacing03),
-                        CPopover(
-                          align: CPopoverAlignment.bottomStart,
-                          triggerBuilder: (context, toggle, isOpen) {
-                            _toggleAuthMenu = toggle;
-                            return _buildTrigger(tokens, isOpen, toggle);
-                          },
-                          content: _buildAuthMenu(tokens),
+                        Builder(
+                          builder: (context) => _buildTrigger(context, tokens),
                         ),
                         const SizedBox(height: 14),
                         ConstrainedBox(
@@ -408,15 +403,12 @@ class _AuthTabState extends State<_AuthTab> {
     );
   }
 
-  Widget _buildTrigger(
-    AppThemeTokens tokens,
-    bool isOpen,
-    VoidCallback toggle,
-  ) {
+  Widget _buildTrigger(BuildContext context, AppThemeTokens tokens) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: toggle,
+        onTap: () => _openAuthMenu(context, tokens),
+        hoverColor: tokens.layerHover01,
         child: Container(
           width: 280,
           height: Spacing.v40px25remSpacing08,
@@ -426,7 +418,9 @@ class _AuthTabState extends State<_AuthTab> {
           decoration: BoxDecoration(
             color: tokens.field01,
             border: Border.all(
-              color: isOpen ? tokens.borderInteractive : tokens.borderSubtle01,
+              color: _isAuthMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
             ),
           ),
           child: Row(
@@ -449,85 +443,57 @@ class _AuthTabState extends State<_AuthTab> {
     );
   }
 
-  Widget _buildAuthMenu(AppThemeTokens tokens) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 420),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          width: 280,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final type in _standardTypes) _authItem(type, tokens),
-              const SizedBox(height: Spacing.v8px05remSpacing03),
-              Divider(height: 1, color: tokens.borderSubtle01),
-              const SizedBox(height: Spacing.v8px05remSpacing03),
-              for (final type in _vendorTypes) _authItem(type, tokens),
-              const SizedBox(height: Spacing.v8px05remSpacing03),
-              Divider(height: 1, color: tokens.borderSubtle01),
-              const SizedBox(height: Spacing.v8px05remSpacing03),
-              _authItem(WorkspaceAuthType.none, tokens),
-            ],
-          ),
+  Future<void> _openAuthMenu(
+    BuildContext context,
+    AppThemeTokens tokens,
+  ) async {
+    if (_isAuthMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isAuthMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceAuthType>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: _authMenuEntries(tokens),
+          size: CMenuSize.sm,
+          minWidth: 280,
+          maxWidth: 280,
+          onSelect: (value) {
+            if (value is WorkspaceAuthType) {
+              widget.onAuthTypeChanged(value);
+            }
+          },
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) setState(() => _isAuthMenuOpen = false);
+    }
   }
 
-  Widget _authItem(WorkspaceAuthType type, AppThemeTokens tokens) {
+  List<CMenuEntry> _authMenuEntries(AppThemeTokens tokens) {
+    final entries = <CMenuEntry>[
+      for (final type in _standardTypes) _authMenuItem(type, tokens),
+      const CMenuDivider(),
+      for (final type in _vendorTypes) _authMenuItem(type, tokens),
+      const CMenuDivider(),
+      _authMenuItem(WorkspaceAuthType.none, tokens),
+    ];
+    return entries;
+  }
+
+  CMenuItem _authMenuItem(WorkspaceAuthType type, AppThemeTokens tokens) {
     final selected = type == widget.authType;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          widget.onAuthTypeChanged(type);
-          _toggleAuthMenu?.call();
-        },
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.v8px05remSpacing03,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? tokens.layerSelected01 : Colors.transparent,
-            border: Border(
-              left: BorderSide(
-                color: selected ? tokens.borderInteractive : Colors.transparent,
-                width: 2,
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 14,
-                child: selected
-                    ? Icon(
-                        CIcons.checkmark,
-                        size: 14,
-                        color: tokens.iconPrimary,
-                      )
-                    : null,
-              ),
-              const SizedBox(width: Spacing.v8px05remSpacing03),
-              Expanded(
-                child: Text(
-                  type.label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TypeScale.bodyCompact01.copyWith(
-                    color: selected ? tokens.textPrimary : tokens.textSecondary,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return CMenuItem(
+      label: type.label,
+      value: type,
+      icon: selected
+          ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
+          : null,
     );
   }
 }
