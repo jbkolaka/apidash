@@ -598,14 +598,19 @@ class _AuthTabState extends State<_AuthTab> {
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Expanded(
-          child: _ControlledTextField(
-            key: ValueKey('basic-${label.toLowerCase()}-$value'),
-            initialValue: value,
-            semanticLabel: label,
-            hint: label,
-            obscureText: obscureText,
-            onChanged: onChanged,
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: _ControlledTextField(
+              key: ValueKey('basic-${label.toLowerCase()}-$value'),
+              initialValue: value,
+              semanticLabel: label,
+              hint: label,
+              obscureText: obscureText,
+              onChanged: onChanged,
+            ),
           ),
         ),
       ],
