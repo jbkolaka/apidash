@@ -36,8 +36,9 @@ The current `main` branch supports:
 
 | Path | Responsibility |
 | --- | --- |
-| `lib/main.dart` | Startup: Stac init, model discovery, settings load, Hive init, desktop window init, provider overrides |
-| `lib/app.dart` | App shell, theme, workspace selector, desktop/mobile routing, close/save behavior |
+| `lib/main.dart` | Active app root: token theme, `Portal`, and the first page (`WorkSpace`) |
+| `lib/app.dart` | Legacy dashboard root: workspace selector, desktop/mobile routing, close/save behavior |
+| `lib/features/workspace/` | New-app workspace workbench and its status bar, collections panel, and docked AI shell |
 | `lib/consts.dart` | App constants, feature labels, codegen language enum, import format enum, response view routing |
 | `lib/models/` | App-level Freezed models: request, history, settings |
 | `lib/providers/` | Riverpod state for requests, environments, history, settings, UI, terminal, JS runtime |
@@ -277,10 +278,11 @@ Hive boxes:
 
 ### UI and Design
 
-- Core theming lives in `lib/core/theme/`. `lib/app.dart` is the only app-level `MaterialApp` theme owner: `AppTheme.whiteTheme` for light and `AppTheme.gray100Theme` for dark, exposed through `AppThemeScope`.
+- Core theming lives in `lib/core/theme/`. `lib/main.dart` is the active app root and owns its token-themed `MaterialApp` through `AppThemeScope`; `lib/app.dart` remains the legacy dashboard root with `AppTheme.whiteTheme` for light and `AppTheme.gray100Theme` for dark.
 - Read tokens with `context.tokens`; do not add hardcoded colors or a parallel `ThemeData` for app surfaces.
 - Carbon-style components live in `lib/core/components/` and resolve colors from `AppThemeTokens`. Prefer them over raw Material widgets when an equivalent exists (`CButton`, `CTextField`, `CModal`/`showCModal`).
 - Most Carbon icons come from `CIcons`; icons newer than the bundled font (for example Carbon `<AiAgent />`) are SVG-backed widgets under `lib/core/components/icon/` and must still take colors from `AppThemeTokens`.
+- The active app root starts directly on `WorkSpace`; the former `lib/features/home` landing page is removed, and legacy dashboard landing widgets live under `lib/screens/home_page/widgets/`.
 - The workspace bottom status bar toggles the left collections panel, bottom response pane, and right AI shell. The AI shell is a static Zed-style dock preview with a `CResizeHandle` and maximize/close layout actions; keep it in the workspace row rather than as an overlay, and do not read Hive-backed providers or run AI actions from it in the new app root.
 - Desktop uses `Dashboard` with a navigation rail and `IndexedStack`.
 - Mobile uses `MobileDashboard`, `PageBranch`, bottom navigation, and mobile-specific request/response pages.
