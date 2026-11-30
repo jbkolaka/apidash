@@ -39,6 +39,8 @@ The current `main` branch supports:
 | `lib/main.dart` | Active app root: token theme, `Portal`, and the first page (`WorkSpace`) |
 | `lib/app.dart` | Legacy dashboard root: workspace selector, desktop/mobile routing, close/save behavior |
 | `lib/features/workspace/` | New-app workspace workbench and its status bar, collections panel, and docked AI shell |
+| `lib/core/components/md_writer/` | Reusable Carbon MD writer components: formatting toolbar, source editor, and Markdown preview |
+| `lib/md_writer_main.dart` | Standalone run target for the MD writer demo |
 | `lib/consts.dart` | App constants, feature labels, codegen language enum, import format enum, response view routing |
 | `lib/models/` | App-level Freezed models: request, history, settings |
 | `lib/providers/` | Riverpod state for requests, environments, history, settings, UI, terminal, JS runtime |
@@ -122,6 +124,7 @@ flutter run
 flutter run -d linux
 flutter run -d macos
 flutter run -d windows
+flutter run -t lib/md_writer_main.dart
 ```
 
 Coverage HTML, when `lcov` is installed:
