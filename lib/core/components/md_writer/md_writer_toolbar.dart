@@ -37,7 +37,9 @@ class CMdWriterToolbar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: tokens.layer01,
-        border: Border(bottom: BorderSide(color: tokens.borderSubtle01)),
+        border: viewMode == CMdWriterViewMode.preview
+            ? null
+            : Border(bottom: BorderSide(color: tokens.borderSubtle01)),
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: Spacing.v8px05remSpacing03,
