@@ -17,6 +17,9 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onBearerTokenChanged,
     required this.onBasicUsernameChanged,
     required this.onBasicPasswordChanged,
+    required this.onApiKeyNameChanged,
+    required this.onApiKeyValueChanged,
+    required this.onApiKeyAddToChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -28,6 +31,9 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onBearerTokenChanged;
   final ValueChanged<String> onBasicUsernameChanged;
   final ValueChanged<String> onBasicPasswordChanged;
+  final ValueChanged<String> onApiKeyNameChanged;
+  final ValueChanged<String> onApiKeyValueChanged;
+  final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -91,10 +97,16 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 token: request.bearerToken,
                 username: request.basicUsername,
                 password: request.basicPassword,
+                apiKeyName: request.apiKeyName,
+                apiKeyValue: request.apiKeyValue,
+                apiKeyAddTo: request.apiKeyAddTo,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
                 onPasswordChanged: widget.onBasicPasswordChanged,
+                onApiKeyNameChanged: widget.onApiKeyNameChanged,
+                onApiKeyValueChanged: widget.onApiKeyValueChanged,
+                onApiKeyAddToChanged: widget.onApiKeyAddToChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -257,20 +269,32 @@ class _AuthTab extends StatefulWidget {
     required this.token,
     required this.username,
     required this.password,
+    required this.apiKeyName,
+    required this.apiKeyValue,
+    required this.apiKeyAddTo,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
     required this.onPasswordChanged,
+    required this.onApiKeyNameChanged,
+    required this.onApiKeyValueChanged,
+    required this.onApiKeyAddToChanged,
   });
 
   final WorkspaceAuthType authType;
   final String token;
   final String username;
   final String password;
+  final String apiKeyName;
+  final String apiKeyValue;
+  final WorkspaceApiKeyAddTo apiKeyAddTo;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
   final ValueChanged<String> onPasswordChanged;
+  final ValueChanged<String> onApiKeyNameChanged;
+  final ValueChanged<String> onApiKeyValueChanged;
+  final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -296,6 +320,7 @@ class _AuthTabState extends State<_AuthTab> {
   ];
 
   bool _isAuthMenuOpen = false;
+  bool _isApiKeyMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -474,6 +499,44 @@ class _AuthTabState extends State<_AuthTab> {
                         ),
                       ),
                     )
+                  else if (widget.authType == WorkspaceAuthType.apiKey)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'api-key-name',
+                                label: 'Key',
+                                value: widget.apiKeyName,
+                                onChanged: widget.onApiKeyNameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'api-key-value',
+                                label: 'Value',
+                                value: widget.apiKeyValue,
+                                onChanged: widget.onApiKeyValueChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _apiKeyAddToRow(tokens),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
                   else
                     const Expanded(child: SizedBox.shrink()),
                 ],
@@ -573,6 +636,121 @@ class _AuthTabState extends State<_AuthTab> {
     return CMenuItem(
       label: type.label,
       value: type,
+      icon: selected
+          ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
+          : null,
+    );
+  }
+
+  Widget _apiKeyAddToRow(AppThemeTokens tokens) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            'Add to',
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: Builder(
+              builder: (context) => _buildApiKeyAddToTrigger(context, tokens),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildApiKeyAddToTrigger(BuildContext context, AppThemeTokens tokens) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openApiKeyAddToMenu(context, tokens),
+        hoverColor: tokens.layerHover01,
+        child: Container(
+          width: double.infinity,
+          height: Spacing.v40px25remSpacing08,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(
+              color: _isApiKeyMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.apiKeyAddTo.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Icon(CIcons.chevronDown, size: 16, color: tokens.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openApiKeyAddToMenu(
+    BuildContext context,
+    AppThemeTokens tokens,
+  ) async {
+    if (_isApiKeyMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isApiKeyMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceApiKeyAddTo>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.header, tokens),
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.queryParam, tokens),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceApiKeyAddTo) {
+              widget.onApiKeyAddToChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isApiKeyMenuOpen = false);
+    }
+  }
+
+  CMenuItem _apiKeyAddToMenuItem(
+    WorkspaceApiKeyAddTo location,
+    AppThemeTokens tokens,
+  ) {
+    final selected = location == widget.apiKeyAddTo;
+
+    return CMenuItem(
+      label: location.label,
+      value: location,
       icon: selected
           ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
           : null,
