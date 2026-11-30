@@ -15,6 +15,8 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onHeadersChanged,
     required this.onAuthTypeChanged,
     required this.onBearerTokenChanged,
+    required this.onBasicUsernameChanged,
+    required this.onBasicPasswordChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -24,6 +26,8 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<List<WorkspaceKeyValue>> onHeadersChanged;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onBearerTokenChanged;
+  final ValueChanged<String> onBasicUsernameChanged;
+  final ValueChanged<String> onBasicPasswordChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -85,8 +89,12 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
               _AuthTab(
                 authType: request.authType,
                 token: request.bearerToken,
+                username: request.basicUsername,
+                password: request.basicPassword,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
+                onUsernameChanged: widget.onBasicUsernameChanged,
+                onPasswordChanged: widget.onBasicPasswordChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -247,14 +255,22 @@ class _AuthTab extends StatefulWidget {
   const _AuthTab({
     required this.authType,
     required this.token,
+    required this.username,
+    required this.password,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
+    required this.onUsernameChanged,
+    required this.onPasswordChanged,
   });
 
   final WorkspaceAuthType authType;
   final String token;
+  final String username;
+  final String password;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
+  final ValueChanged<String> onUsernameChanged;
+  final ValueChanged<String> onPasswordChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -420,6 +436,63 @@ class _AuthTabState extends State<_AuthTab> {
                                 style: TypeScale.bodyCompact01.copyWith(
                                   color: tokens.textSecondary,
                                 ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.basicAuth)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Username',
+                                style: TypeScale.label01.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              _ControlledTextField(
+                                key: ValueKey(
+                                  'basic-username-${widget.username}',
+                                ),
+                                initialValue: widget.username,
+                                semanticLabel: 'Username',
+                                hint: 'Username',
+                                onChanged: widget.onUsernameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              Text(
+                                'Password',
+                                style: TypeScale.label01.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              _ControlledTextField(
+                                key: ValueKey(
+                                  'basic-password-${widget.password}',
+                                ),
+                                initialValue: widget.password,
+                                semanticLabel: 'Password',
+                                hint: 'Password',
+                                obscureText: true,
+                                onChanged: widget.onPasswordChanged,
                               ),
                             ],
                           ),
@@ -700,12 +773,14 @@ class _ControlledTextField extends StatefulWidget {
     required this.semanticLabel,
     required this.hint,
     required this.onChanged,
+    this.obscureText = false,
   });
 
   final String initialValue;
   final String semanticLabel;
   final String hint;
   final ValueChanged<String> onChanged;
+  final bool obscureText;
 
   @override
   State<_ControlledTextField> createState() => _ControlledTextFieldState();
@@ -732,6 +807,7 @@ class _ControlledTextFieldState extends State<_ControlledTextField> {
       controller: _controller,
       semanticLabel: widget.semanticLabel,
       hint: widget.hint,
+      obscureText: widget.obscureText,
       onChanged: widget.onChanged,
     );
   }
