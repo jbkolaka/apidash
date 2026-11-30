@@ -91,6 +91,23 @@ void main() {
       findsNothing,
     );
 
+    void expectLabelBesideField(String label) {
+      final labelRect = tester.getRect(find.text(label).first);
+      final fieldRect = tester.getRect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is CTextField && widget.semanticLabel == label,
+          ),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(labelRect.right, lessThan(fieldRect.left));
+      expect((labelRect.center.dy - fieldRect.center.dy).abs(), lessThan(8));
+    }
+
+    expectLabelBesideField('Username');
+    expectLabelBesideField('Password');
+
     await tester.enterText(
       find.descendant(
         of: find.byWidgetPredicate(
