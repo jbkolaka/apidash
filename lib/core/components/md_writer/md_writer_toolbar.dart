@@ -13,6 +13,7 @@ class CMdWriterToolbar extends StatelessWidget {
     required this.onNumberedList,
     required this.onQuote,
     required this.onCode,
+    this.compact = false,
   });
 
   final VoidCallback onHeading;
@@ -23,6 +24,7 @@ class CMdWriterToolbar extends StatelessWidget {
   final VoidCallback onNumberedList;
   final VoidCallback onQuote;
   final VoidCallback onCode;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -37,31 +39,33 @@ class CMdWriterToolbar extends StatelessWidget {
         horizontal: Spacing.v8px05remSpacing03,
         vertical: Spacing.v4px025remSpacing02,
       ),
-      child: Wrap(
-        spacing: Spacing.v4px025remSpacing02,
-        runSpacing: Spacing.v4px025remSpacing02,
-        children: [
-          _button(context, 'Heading', CIcons.textCreation, onHeading),
-          _button(context, 'Bold', CIcons.textBold, onBold),
-          _button(context, 'Italic', CIcons.textItalic, onItalic),
-          _button(context, 'Link', CIcons.link, onLink),
-          _button(
-            context,
-            'Bulleted list',
-            CIcons.listBulleted,
-            onBulletedList,
-          ),
-          _button(
-            context,
-            'Numbered list',
-            CIcons.listNumbered,
-            onNumberedList,
-          ),
-          _button(context, 'Quote', CIcons.quotes, onQuote),
-          _button(context, 'Code block', CIcons.code, onCode),
-        ],
-      ),
+      child: compact
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: _buttons(context),
+              ),
+            )
+          : Wrap(
+              spacing: Spacing.v4px025remSpacing02,
+              runSpacing: Spacing.v4px025remSpacing02,
+              children: _buttons(context),
+            ),
     );
+  }
+
+  List<Widget> _buttons(BuildContext context) {
+    return [
+      _button(context, 'Heading', CIcons.textCreation, onHeading),
+      _button(context, 'Bold', CIcons.textBold, onBold),
+      _button(context, 'Italic', CIcons.textItalic, onItalic),
+      _button(context, 'Link', CIcons.link, onLink),
+      _button(context, 'Bulleted list', CIcons.listBulleted, onBulletedList),
+      _button(context, 'Numbered list', CIcons.listNumbered, onNumberedList),
+      _button(context, 'Quote', CIcons.quotes, onQuote),
+      _button(context, 'Code block', CIcons.code, onCode),
+    ];
   }
 
   Widget _button(
