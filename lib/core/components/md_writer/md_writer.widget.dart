@@ -145,11 +145,12 @@ class _CMdWriterState extends State<CMdWriter> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final compact = widget.compact;
+    final previewOnly = _viewMode == CMdWriterViewMode.preview;
 
     return Container(
       decoration: BoxDecoration(
         color: tokens.layer01,
-        border: Border.all(color: tokens.borderSubtle01),
+        border: previewOnly ? null : Border.all(color: tokens.borderSubtle01),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
