@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:window_manager/window_manager.dart';
 
 void main() {
-  testWidgets('HTTP method popover selects a method', (tester) async {
+  testWidgets('HTTP method CMenu selects a method', (tester) async {
     String? selectedMethod;
 
     await tester.pumpWidget(
@@ -31,9 +31,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(CPopover));
+    await tester.tap(find.text('GET'));
     await tester.pumpAndSettle();
 
+    expect(find.byType(CMenu), findsOneWidget);
     expect(find.text('POST'), findsOneWidget);
     expect(find.text('OPTIONS'), findsOneWidget);
 
