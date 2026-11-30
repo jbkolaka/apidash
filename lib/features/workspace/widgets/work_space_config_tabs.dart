@@ -128,42 +128,20 @@ class _DocsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Documentation',
-            style: TypeScale.heading03.copyWith(color: tokens.textPrimary),
-          ),
-          const SizedBox(height: Spacing.v16px1remSpacing05),
-          Text(
-            request.name,
-            style: TypeScale.label01.copyWith(
-              color: tokens.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: Spacing.v8px05remSpacing03),
-          Text(
-            '${request.method} ${request.url}',
-            style: TypeScale.bodyCompact01.copyWith(
-              color: tokens.textSecondary,
-            ),
-          ),
-          const SizedBox(height: Spacing.v16px1remSpacing05),
-          Text(
-            'Add a description for this request so your team knows what it does.',
-            style: TypeScale.bodyCompact01.copyWith(
-              color: tokens.textSecondary,
-            ),
-          ),
-        ],
+      child: CMdWriter(
+        key: ValueKey(request.id),
+        initialMarkdown: _initialDocs(request),
+        compact: true,
       ),
     );
+  }
+
+  String _initialDocs(WorkspaceRequest request) {
+    return '# ${request.name}\n\n'
+        '${request.method} `${request.url}`\n\n'
+        'Add a description for this request so your team knows what it does.\n';
   }
 }
 
