@@ -33,7 +33,7 @@ class CMdWriter extends StatefulWidget {
 class _CMdWriterState extends State<CMdWriter> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
-  CMdWriterViewMode _viewMode = CMdWriterViewMode.editor;
+  CMdWriterViewMode _viewMode = CMdWriterViewMode.preview;
 
   @override
   void initState() {
