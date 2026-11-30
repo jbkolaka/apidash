@@ -145,7 +145,7 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _openMethodMenu(context, tokens),
+        onTap: () => _openMethodMenu(context),
         hoverColor: tokens.layerHover01,
         child: Container(
           height: Spacing.v48px3remSpacing09,
@@ -176,10 +176,7 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
     );
   }
 
-  Future<void> _openMethodMenu(
-    BuildContext context,
-    AppThemeTokens tokens,
-  ) async {
+  Future<void> _openMethodMenu(BuildContext context) async {
     if (_isMethodMenuOpen) return;
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
@@ -191,7 +188,7 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
         context: context,
         position: position,
         props: CMenuProps(
-          items: [for (final method in _methods) _methodItem(method, tokens)],
+          items: [for (final method in _methods) _methodItem(method)],
           size: CMenuSize.sm,
           minWidth: 132,
           maxWidth: 132,
@@ -205,19 +202,7 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
     }
   }
 
-  CMenuItem _methodItem(String method, AppThemeTokens tokens) {
-    final selected = method == widget.request.method;
-
-    return CMenuItem(
-      label: method,
-      value: method,
-      icon: selected
-          ? Icon(
-              CIcons.checkmark,
-              size: 16,
-              color: workspaceMethodColor(method, tokens),
-            )
-          : null,
-    );
+  CMenuItem _methodItem(String method) {
+    return CMenuItem(label: method, value: method);
   }
 }
