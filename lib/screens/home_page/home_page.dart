@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/carbon.dart';
 import '../settings_page.dart';
-import '../../features/home/widgets/private_api.dart';
-import '../../features/home/widgets/public_api.dart';
-import '../../features/home/widgets/work_space_list.dart';
+import 'widgets/private_api.dart';
+import 'widgets/public_api.dart';
+import 'widgets/work_space_list.dart';
 
 /// Fresh landing page for the rebuilt app.
 class HomePage extends StatefulWidget {
