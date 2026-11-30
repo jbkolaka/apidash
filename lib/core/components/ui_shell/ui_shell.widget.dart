@@ -25,8 +25,14 @@ class CUiShell extends StatefulWidget {
 }
 
 class _CUiShellState extends State<CUiShell> {
+  static const _totalParts = 100;
+  static const _minPanelParts = 24;
+  static const _maxPanelParts = 80;
+  static const _defaultPanelParts = 32;
+
   late bool _collapsed = widget.props.collapsed;
-  double _panelWidth = CUiShellStyles.panelWidth;
+  final ValueNotifier<int> _panelParts = ValueNotifier(_defaultPanelParts);
+  double _availablePanelWidth = 0;
 
   @override
   void didUpdateWidget(covariant CUiShell oldWidget) {
@@ -41,6 +47,21 @@ class _CUiShellState extends State<CUiShell> {
     widget.props.onToggleCollapsed?.call();
   }
 
+  void _resizePanel(double delta) {
+    if (_availablePanelWidth <= 0) return;
+    final parts = (delta / (_availablePanelWidth / _totalParts)).round();
+    final next = (_panelParts.value + parts)
+        .clamp(_minPanelParts, _maxPanelParts)
+        .toInt();
+    if (next != _panelParts.value) _panelParts.value = next;
+  }
+
+  @override
+  void dispose() {
+    _panelParts.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -49,47 +70,58 @@ class _CUiShellState extends State<CUiShell> {
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < CUiShellStyles.narrowViewport;
         final collapsed = _collapsed || isNarrow;
-        final maxPanelWidth = constraints.maxWidth - CUiShellStyles.railWidth;
-        final panelWidth = collapsed
-            ? CUiShellStyles.railWidth
-            : _panelWidth
-                  .clamp(
-                    CUiShellStyles.railWidth * 3,
-                    maxPanelWidth > CUiShellStyles.railWidth * 4
-                        ? maxPanelWidth
-                        : CUiShellStyles.panelWidth,
-                  )
-                  .toDouble();
+        _availablePanelWidth =
+            (constraints.maxWidth - CResizeHandleStyles.hitThickness).clamp(
+              0.0,
+              double.infinity,
+            );
 
-        return Scaffold(
-          backgroundColor: tokens.background,
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CUiShellLeftPanel(
-                props: widget.props,
-                collapsed: collapsed,
-                width: panelWidth,
-                onToggle: _toggleCollapsed,
-              ),
-              if (!collapsed)
-                CResizeHandle(
-                  direction: CResizeHandleDirection.horizontal,
-                  semanticLabel: 'Resize navigation panel',
-                  onDrag: (delta) => setState(
-                    () => _panelWidth = (panelWidth + delta)
-                        .clamp(
-                          CUiShellStyles.railWidth * 3,
-                          maxPanelWidth > CUiShellStyles.railWidth * 4
-                              ? maxPanelWidth
-                              : CUiShellStyles.panelWidth,
-                        )
-                        .toDouble(),
+        return ValueListenableBuilder<int>(
+          valueListenable: _panelParts,
+          builder: (context, parts, _) {
+            final panelWidth = collapsed
+                ? CUiShellStyles.railWidth
+                : _availablePanelWidth * parts / _totalParts;
+
+            return Scaffold(
+              backgroundColor: tokens.background,
+              body: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (collapsed)
+                    SizedBox(
+                      width: CUiShellStyles.railWidth,
+                      child: CUiShellLeftPanel(
+                        props: widget.props,
+                        collapsed: true,
+                        width: CUiShellStyles.railWidth,
+                        onToggle: _toggleCollapsed,
+                      ),
+                    )
+                  else
+                    Expanded(
+                      flex: parts,
+                      child: CUiShellLeftPanel(
+                        props: widget.props,
+                        collapsed: false,
+                        width: panelWidth,
+                        onToggle: _toggleCollapsed,
+                      ),
+                    ),
+                  if (!collapsed)
+                    CResizeHandle(
+                      direction: CResizeHandleDirection.horizontal,
+                      semanticLabel: 'Resize navigation panel',
+                      onDrag: _resizePanel,
+                    ),
+                  Expanded(
+                    flex: collapsed ? 1 : _totalParts - parts,
+                    child: widget.child,
                   ),
-                ),
-              Expanded(child: widget.child),
-            ],
-          ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
