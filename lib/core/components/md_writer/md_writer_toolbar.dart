@@ -45,11 +45,12 @@ class CMdWriterToolbar extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final roomy = constraints.maxWidth >= 340;
+          final inEditor = viewMode == CMdWriterViewMode.editor;
+          final roomy = inEditor ? constraints.maxWidth >= 340 : true;
           final row = Row(
             mainAxisSize: roomy ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              ..._formatButtons(context),
+              if (inEditor) ..._formatButtons(context),
               if (roomy)
                 const Spacer()
               else
