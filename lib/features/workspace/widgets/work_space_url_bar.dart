@@ -38,7 +38,7 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
   ];
 
   late final TextEditingController _controller;
-  VoidCallback? _toggleMethodMenu;
+  bool _isMethodMenuOpen = false;
 
   @override
   void initState() {
@@ -91,13 +91,9 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
                     children: [
                       SizedBox(
                         width: compact ? 88 : 104,
-                        child: CPopover(
-                          align: CPopoverAlignment.bottomStart,
-                          triggerBuilder: (context, toggle, isOpen) {
-                            _toggleMethodMenu = toggle;
-                            return _buildMethodTrigger(tokens, isOpen, toggle);
-                          },
-                          content: _buildMethodMenu(tokens),
+                        child: Builder(
+                          builder: (context) =>
+                              _buildMethodTrigger(context, tokens),
                         ),
                       ),
                       Container(
@@ -143,24 +139,21 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
     );
   }
 
-  Widget _buildMethodTrigger(
-    AppThemeTokens tokens,
-    bool isOpen,
-    VoidCallback toggle,
-  ) {
+  Widget _buildMethodTrigger(BuildContext context, AppThemeTokens tokens) {
     final method = widget.request.method;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: toggle,
+        onTap: () => _openMethodMenu(context, tokens),
+        hoverColor: tokens.layerHover01,
         child: Container(
           height: Spacing.v48px3remSpacing09,
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.v8px05remSpacing03,
           ),
           decoration: BoxDecoration(
-            color: isOpen ? tokens.layerSelected01 : tokens.field01,
+            color: _isMethodMenuOpen ? tokens.layerSelected01 : tokens.field01,
           ),
           child: Row(
             children: [
@@ -183,77 +176,48 @@ class _WorkSpaceUrlBarState extends State<WorkSpaceUrlBar> {
     );
   }
 
-  Widget _buildMethodMenu(AppThemeTokens tokens) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 320),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          width: 132,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final method in _methods) _methodItem(method, tokens),
-            ],
-          ),
+  Future<void> _openMethodMenu(
+    BuildContext context,
+    AppThemeTokens tokens,
+  ) async {
+    if (_isMethodMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isMethodMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<String>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [for (final method in _methods) _methodItem(method, tokens)],
+          size: CMenuSize.sm,
+          minWidth: 132,
+          maxWidth: 132,
+          onSelect: (value) {
+            if (value is String) widget.onMethodChanged(value);
+          },
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) setState(() => _isMethodMenuOpen = false);
+    }
   }
 
-  Widget _methodItem(String method, AppThemeTokens tokens) {
+  CMenuItem _methodItem(String method, AppThemeTokens tokens) {
     final selected = method == widget.request.method;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          widget.onMethodChanged(method);
-          _toggleMethodMenu?.call();
-        },
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.v8px05remSpacing03,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? tokens.layerSelected01 : Colors.transparent,
-            border: Border(
-              left: BorderSide(
-                color: selected ? tokens.borderInteractive : Colors.transparent,
-                width: 2,
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 14,
-                child: selected
-                    ? Icon(
-                        CIcons.checkmark,
-                        size: 14,
-                        color: tokens.iconPrimary,
-                      )
-                    : null,
-              ),
-              const SizedBox(width: Spacing.v8px05remSpacing03),
-              Expanded(
-                child: Text(
-                  method,
-                  overflow: TextOverflow.ellipsis,
-                  style: TypeScale.bodyCompact01.copyWith(
-                    color: workspaceMethodColor(method, tokens),
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return CMenuItem(
+      label: method,
+      value: method,
+      icon: selected
+          ? Icon(
+              CIcons.checkmark,
+              size: 16,
+              color: workspaceMethodColor(method, tokens),
+            )
+          : null,
     );
   }
 }
