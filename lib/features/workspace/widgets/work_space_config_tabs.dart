@@ -20,6 +20,15 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onApiKeyNameChanged,
     required this.onApiKeyValueChanged,
     required this.onApiKeyAddToChanged,
+    required this.onDigestUsernameChanged,
+    required this.onDigestPasswordChanged,
+    required this.onDigestRealmChanged,
+    required this.onDigestNonceChanged,
+    required this.onDigestAlgorithmChanged,
+    required this.onDigestQopChanged,
+    required this.onDigestNonceCountChanged,
+    required this.onDigestClientNonceChanged,
+    required this.onDigestOpaqueChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -34,6 +43,15 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onApiKeyNameChanged;
   final ValueChanged<String> onApiKeyValueChanged;
   final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
+  final ValueChanged<String> onDigestUsernameChanged;
+  final ValueChanged<String> onDigestPasswordChanged;
+  final ValueChanged<String> onDigestRealmChanged;
+  final ValueChanged<String> onDigestNonceChanged;
+  final ValueChanged<WorkspaceDigestAlgorithm> onDigestAlgorithmChanged;
+  final ValueChanged<String> onDigestQopChanged;
+  final ValueChanged<String> onDigestNonceCountChanged;
+  final ValueChanged<String> onDigestClientNonceChanged;
+  final ValueChanged<String> onDigestOpaqueChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -100,6 +118,15 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 apiKeyName: request.apiKeyName,
                 apiKeyValue: request.apiKeyValue,
                 apiKeyAddTo: request.apiKeyAddTo,
+                digestUsername: request.digestUsername,
+                digestPassword: request.digestPassword,
+                digestRealm: request.digestRealm,
+                digestNonce: request.digestNonce,
+                digestAlgorithm: request.digestAlgorithm,
+                digestQop: request.digestQop,
+                digestNonceCount: request.digestNonceCount,
+                digestClientNonce: request.digestClientNonce,
+                digestOpaque: request.digestOpaque,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -107,6 +134,15 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onApiKeyNameChanged: widget.onApiKeyNameChanged,
                 onApiKeyValueChanged: widget.onApiKeyValueChanged,
                 onApiKeyAddToChanged: widget.onApiKeyAddToChanged,
+                onDigestUsernameChanged: widget.onDigestUsernameChanged,
+                onDigestPasswordChanged: widget.onDigestPasswordChanged,
+                onDigestRealmChanged: widget.onDigestRealmChanged,
+                onDigestNonceChanged: widget.onDigestNonceChanged,
+                onDigestAlgorithmChanged: widget.onDigestAlgorithmChanged,
+                onDigestQopChanged: widget.onDigestQopChanged,
+                onDigestNonceCountChanged: widget.onDigestNonceCountChanged,
+                onDigestClientNonceChanged: widget.onDigestClientNonceChanged,
+                onDigestOpaqueChanged: widget.onDigestOpaqueChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -272,6 +308,15 @@ class _AuthTab extends StatefulWidget {
     required this.apiKeyName,
     required this.apiKeyValue,
     required this.apiKeyAddTo,
+    required this.digestUsername,
+    required this.digestPassword,
+    required this.digestRealm,
+    required this.digestNonce,
+    required this.digestAlgorithm,
+    required this.digestQop,
+    required this.digestNonceCount,
+    required this.digestClientNonce,
+    required this.digestOpaque,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -279,6 +324,15 @@ class _AuthTab extends StatefulWidget {
     required this.onApiKeyNameChanged,
     required this.onApiKeyValueChanged,
     required this.onApiKeyAddToChanged,
+    required this.onDigestUsernameChanged,
+    required this.onDigestPasswordChanged,
+    required this.onDigestRealmChanged,
+    required this.onDigestNonceChanged,
+    required this.onDigestAlgorithmChanged,
+    required this.onDigestQopChanged,
+    required this.onDigestNonceCountChanged,
+    required this.onDigestClientNonceChanged,
+    required this.onDigestOpaqueChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -288,6 +342,15 @@ class _AuthTab extends StatefulWidget {
   final String apiKeyName;
   final String apiKeyValue;
   final WorkspaceApiKeyAddTo apiKeyAddTo;
+  final String digestUsername;
+  final String digestPassword;
+  final String digestRealm;
+  final String digestNonce;
+  final WorkspaceDigestAlgorithm digestAlgorithm;
+  final String digestQop;
+  final String digestNonceCount;
+  final String digestClientNonce;
+  final String digestOpaque;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -295,6 +358,15 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onApiKeyNameChanged;
   final ValueChanged<String> onApiKeyValueChanged;
   final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
+  final ValueChanged<String> onDigestUsernameChanged;
+  final ValueChanged<String> onDigestPasswordChanged;
+  final ValueChanged<String> onDigestRealmChanged;
+  final ValueChanged<String> onDigestNonceChanged;
+  final ValueChanged<WorkspaceDigestAlgorithm> onDigestAlgorithmChanged;
+  final ValueChanged<String> onDigestQopChanged;
+  final ValueChanged<String> onDigestNonceCountChanged;
+  final ValueChanged<String> onDigestClientNonceChanged;
+  final ValueChanged<String> onDigestOpaqueChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -321,6 +393,7 @@ class _AuthTabState extends State<_AuthTab> {
 
   bool _isAuthMenuOpen = false;
   bool _isApiKeyMenuOpen = false;
+  bool _isDigestAlgorithmMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -537,6 +610,55 @@ class _AuthTabState extends State<_AuthTab> {
                         ),
                       ),
                     )
+                  else if (widget.authType == WorkspaceAuthType.digestAuth)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'digest',
+                                label: 'Username',
+                                value: widget.digestUsername,
+                                onChanged: widget.onDigestUsernameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'digest',
+                                label: 'Password',
+                                value: widget.digestPassword,
+                                obscureText: true,
+                                onChanged: widget.onDigestPasswordChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _digestAdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
                   else
                     const Expanded(child: SizedBox.shrink()),
                 ],
@@ -730,6 +852,170 @@ class _AuthTabState extends State<_AuthTab> {
 
   CMenuItem _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo location) {
     return CMenuItem(label: location.label, value: location);
+  }
+
+  Widget _digestAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Api-dash auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-realm',
+          label: 'Realm',
+          value: widget.digestRealm,
+          onChanged: widget.onDigestRealmChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-nonce',
+          label: 'Nonce',
+          value: widget.digestNonce,
+          onChanged: widget.onDigestNonceChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _digestAlgorithmRow(tokens),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-qop',
+          label: 'Qop',
+          value: widget.digestQop,
+          onChanged: widget.onDigestQopChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-nonce-count',
+          label: 'Nonce count',
+          value: widget.digestNonceCount,
+          onChanged: widget.onDigestNonceCountChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-client-nonce',
+          label: 'Client nonce',
+          value: widget.digestClientNonce,
+          onChanged: widget.onDigestClientNonceChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'digest-opaque',
+          label: 'Opaque',
+          value: widget.digestOpaque,
+          onChanged: widget.onDigestOpaqueChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _digestAlgorithmRow(AppThemeTokens tokens) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            'Algorithm',
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: Builder(
+              builder: (context) =>
+                  _buildDigestAlgorithmTrigger(context, tokens),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDigestAlgorithmTrigger(
+    BuildContext context,
+    AppThemeTokens tokens,
+  ) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openDigestAlgorithmMenu(context),
+        hoverColor: tokens.layerHover01,
+        child: Container(
+          width: double.infinity,
+          height: Spacing.v40px25remSpacing08,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(
+              color: _isDigestAlgorithmMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.digestAlgorithm.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Icon(CIcons.chevronDown, size: 16, color: tokens.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openDigestAlgorithmMenu(BuildContext context) async {
+    if (_isDigestAlgorithmMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isDigestAlgorithmMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceDigestAlgorithm>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final algorithm in WorkspaceDigestAlgorithm.values)
+              CMenuItem(label: algorithm.label, value: algorithm),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceDigestAlgorithm) {
+              widget.onDigestAlgorithmChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isDigestAlgorithmMenuOpen = false);
+    }
   }
 
   Widget _credentialFieldRow({
