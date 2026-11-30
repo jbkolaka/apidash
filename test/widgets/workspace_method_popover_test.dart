@@ -35,6 +35,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CMenu), findsOneWidget);
+    final menu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(
+      menu.props.items.whereType<CMenuItem>(),
+      everyElement((item) => item.icon == null),
+    );
     expect(find.text('POST'), findsOneWidget);
     expect(find.text('OPTIONS'), findsOneWidget);
 
