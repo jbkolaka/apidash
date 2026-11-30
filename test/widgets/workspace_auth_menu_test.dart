@@ -295,6 +295,21 @@ void main() {
     expect(find.byType(CTextField), findsNWidgets(2));
     expect(find.byType(CAccordion), findsOneWidget);
     expect(find.text('Advanced configuration'), findsOneWidget);
+
+    final accordionTokens = tester.element(find.byType(CAccordion)).tokens;
+    final accordionDecoration = tester.widget<DecoratedBox>(
+      find
+          .ancestor(
+            of: find.text('Advanced configuration'),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(
+      (accordionDecoration.decoration as BoxDecoration).color,
+      accordionTokens.layer01,
+    );
+
     expect(find.text('Realm'), findsNothing);
     expect(find.text('Algorithm'), findsNothing);
 
