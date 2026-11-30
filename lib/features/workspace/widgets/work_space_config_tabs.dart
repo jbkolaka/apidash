@@ -552,7 +552,7 @@ class _AuthTabState extends State<_AuthTab> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _openAuthMenu(context, tokens),
+        onTap: () => _openAuthMenu(context),
         hoverColor: tokens.layerHover01,
         child: Container(
           width: 280,
@@ -588,10 +588,7 @@ class _AuthTabState extends State<_AuthTab> {
     );
   }
 
-  Future<void> _openAuthMenu(
-    BuildContext context,
-    AppThemeTokens tokens,
-  ) async {
+  Future<void> _openAuthMenu(BuildContext context) async {
     if (_isAuthMenuOpen) return;
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
@@ -603,7 +600,7 @@ class _AuthTabState extends State<_AuthTab> {
         context: context,
         position: position,
         props: CMenuProps(
-          items: _authMenuEntries(tokens),
+          items: _authMenuEntries(),
           size: CMenuSize.sm,
           minWidth: 280,
           maxWidth: 280,
@@ -619,27 +616,19 @@ class _AuthTabState extends State<_AuthTab> {
     }
   }
 
-  List<CMenuEntry> _authMenuEntries(AppThemeTokens tokens) {
+  List<CMenuEntry> _authMenuEntries() {
     final entries = <CMenuEntry>[
-      for (final type in _standardTypes) _authMenuItem(type, tokens),
+      for (final type in _standardTypes) _authMenuItem(type),
       const CMenuDivider(),
-      for (final type in _vendorTypes) _authMenuItem(type, tokens),
+      for (final type in _vendorTypes) _authMenuItem(type),
       const CMenuDivider(),
-      _authMenuItem(WorkspaceAuthType.none, tokens),
+      _authMenuItem(WorkspaceAuthType.none),
     ];
     return entries;
   }
 
-  CMenuItem _authMenuItem(WorkspaceAuthType type, AppThemeTokens tokens) {
-    final selected = type == widget.authType;
-
-    return CMenuItem(
-      label: type.label,
-      value: type,
-      icon: selected
-          ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
-          : null,
-    );
+  CMenuItem _authMenuItem(WorkspaceAuthType type) {
+    return CMenuItem(label: type.label, value: type);
   }
 
   Widget _apiKeyAddToRow(AppThemeTokens tokens) {
@@ -672,7 +661,7 @@ class _AuthTabState extends State<_AuthTab> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _openApiKeyAddToMenu(context, tokens),
+        onTap: () => _openApiKeyAddToMenu(context),
         hoverColor: tokens.layerHover01,
         child: Container(
           width: double.infinity,
@@ -708,10 +697,7 @@ class _AuthTabState extends State<_AuthTab> {
     );
   }
 
-  Future<void> _openApiKeyAddToMenu(
-    BuildContext context,
-    AppThemeTokens tokens,
-  ) async {
+  Future<void> _openApiKeyAddToMenu(BuildContext context) async {
     if (_isApiKeyMenuOpen) return;
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
@@ -724,8 +710,8 @@ class _AuthTabState extends State<_AuthTab> {
         position: position,
         props: CMenuProps(
           items: [
-            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.header, tokens),
-            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.queryParam, tokens),
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.header),
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.queryParam),
           ],
           size: CMenuSize.sm,
           minWidth: Breakpoint.asideLeftMinWidth,
@@ -742,19 +728,8 @@ class _AuthTabState extends State<_AuthTab> {
     }
   }
 
-  CMenuItem _apiKeyAddToMenuItem(
-    WorkspaceApiKeyAddTo location,
-    AppThemeTokens tokens,
-  ) {
-    final selected = location == widget.apiKeyAddTo;
-
-    return CMenuItem(
-      label: location.label,
-      value: location,
-      icon: selected
-          ? Icon(CIcons.checkmark, size: 16, color: tokens.iconPrimary)
-          : null,
-    );
+  CMenuItem _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo location) {
+    return CMenuItem(label: location.label, value: location);
   }
 
   Widget _credentialFieldRow({
