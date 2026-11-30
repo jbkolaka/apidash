@@ -70,6 +70,8 @@ class WorkspaceRequest {
     this.headers = const [],
     this.authType = WorkspaceAuthType.none,
     this.bearerToken = '',
+    this.basicUsername = '',
+    this.basicPassword = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -82,6 +84,8 @@ class WorkspaceRequest {
   final List<WorkspaceKeyValue> headers;
   final WorkspaceAuthType authType;
   final String bearerToken;
+  final String basicUsername;
+  final String basicPassword;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -94,6 +98,8 @@ class WorkspaceRequest {
     List<WorkspaceKeyValue>? headers,
     WorkspaceAuthType? authType,
     String? bearerToken,
+    String? basicUsername,
+    String? basicPassword,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -106,6 +112,8 @@ class WorkspaceRequest {
       headers: headers ?? this.headers,
       authType: authType ?? this.authType,
       bearerToken: bearerToken ?? this.bearerToken,
+      basicUsername: basicUsername ?? this.basicUsername,
+      basicPassword: basicPassword ?? this.basicPassword,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
