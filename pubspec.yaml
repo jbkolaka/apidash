@@ -40,7 +40,7 @@ dependencies:
   flutter_highlighter: ^0.1.0
   flutter_hooks: ^0.21.3+1
   flutter_js: ^0.8.7
-  flutter_markdown_plus: ^1.0.7
+  flutter_markdown_plus: ^1.0.12
   flutter_portal: ^1.1.4
   flutter_riverpod: ^3.2.1
   flutter_svg: ^2.2.4
@@ -91,8 +91,10 @@ dependencies:
   mqtt5_client: ^4.10.0
   grpc: ^4.1.2
   protobuf: ^4.1.0
+  carbon_icons: ^0.0.1+2
 
 dependency_overrides:
+  image: 4.5.4
   pdf_widget_wrapper: ^1.0.4
   web: ^1.1.1
   freezed_annotation: ^3.1.0

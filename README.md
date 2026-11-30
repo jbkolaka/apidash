@@ -274,6 +274,18 @@ Please find the Roadmap for API Dash [here](https://github.com/orgs/foss42/proje
 
 All docs are currently available in the [doc](https://github.com/foss42/apidash/blob/main/doc/) folder.
 
+### Carbon MD Writer
+
+Open a request in the workspace and select the **Docs** tab to write and preview Markdown documentation.
+
+Run the standalone demo with:
+
+```bash
+flutter run -t lib/md_writer_main.dart
+```
+
+See the [MD Writer guide](https://github.com/foss42/apidash/blob/main/doc/user_guide/md_writer_guide.md).
+
 ## Resources for New Contributors
 
 - Developer Guide - [Read](https://github.com/foss42/apidash/blob/main/doc/dev_guide/README.md)

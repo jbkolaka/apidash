@@ -36,8 +36,11 @@ The current `main` branch supports:
 
 | Path | Responsibility |
 | --- | --- |
-| `lib/main.dart` | Startup: Stac init, model discovery, settings load, Hive init, desktop window init, provider overrides |
-| `lib/app.dart` | App shell, theme, workspace selector, desktop/mobile routing, close/save behavior |
+| `lib/main.dart` | Active app root: token theme, `Portal`, and the first page (`WorkSpace`) |
+| `lib/app.dart` | Legacy dashboard root: workspace selector, desktop/mobile routing, close/save behavior |
+| `lib/features/workspace/` | New-app workspace workbench and its status bar, collections panel, and docked AI shell |
+| `lib/core/components/md_writer/` | Reusable Carbon MD writer components: formatting toolbar, source editor, and Markdown preview |
+| `lib/md_writer_main.dart` | Standalone run target for the MD writer demo |
 | `lib/consts.dart` | App constants, feature labels, codegen language enum, import format enum, response view routing |
 | `lib/models/` | App-level Freezed models: request, history, settings |
 | `lib/providers/` | Riverpod state for requests, environments, history, settings, UI, terminal, JS runtime |
@@ -121,6 +124,7 @@ flutter run
 flutter run -d linux
 flutter run -d macos
 flutter run -d windows
+flutter run -t lib/md_writer_main.dart
 ```
 
 Coverage HTML, when `lcov` is installed:
@@ -277,10 +281,20 @@ Hive boxes:
 
 ### UI and Design
 
+- Core theming lives in `lib/core/theme/`. `lib/main.dart` is the active app root and owns its token-themed `MaterialApp` through `AppThemeScope`; `lib/app.dart` remains the legacy dashboard root with `AppTheme.whiteTheme` for light and `AppTheme.gray100Theme` for dark.
+- Read tokens with `context.tokens`; do not add hardcoded colors or a parallel `ThemeData` for app surfaces.
+- Carbon-style components live in `lib/core/components/` and resolve colors from `AppThemeTokens`. Prefer them over raw Material widgets when an equivalent exists (`CButton`, `CTextField`, `CModal`/`showCModal`).
+- Most Carbon icons come from `CIcons`; icons newer than the bundled font (for example Carbon `<AiAgent />`) are SVG-backed widgets under `lib/core/components/icon/` and must still take colors from `AppThemeTokens`.
+- The active app root starts directly on `WorkSpace`; the former `lib/features/home` landing page is removed, and legacy dashboard landing widgets live under `lib/screens/home_page/widgets/`.
+- The workspace bottom status bar toggles the left collections panel, the response overlay, and the right AI shell. `WorkSpaceResponseViewer` is a bottom-anchored `Stack` overlay over the full-height config pane, starts hidden at zero height, and has no shadow, so toggling it does not resize the main workbench. The AI shell is a static Zed-style dock preview with a `CResizeHandle` and maximize/close layout actions; keep it in the workspace row rather than as an overlay, and do not read Hive-backed providers or run AI actions from it in the new app root.
+- The workspace `Docs` tab embeds `CMdWriter` in compact mode for per-request Markdown documentation. Request name, method, and URL seed the top-aligned editor; editor and preview panes have no section headers, and the component has no persistence callback yet. The writer always opens in borderless preview view; one pencil/eye toggle at the right end of the toolbar switches to editor view, where the formatting icons and borders appear.
+- The workspace auth type menu uses `CMenu` and groups standard, vendor, and none entries with `CMenuDivider`s only; there are no "Standard Types" or "Specific/Vendor Types" section labels. When `No Auth` is selected, the right side of the Authorization tab centers "No Auth" and "This request does not use any authorization." `Basic Auth` shows left-aligned rows with `Username` and `Password` labels beside their `CTextField`s bound to `WorkspaceRequest.basicUsername` and `WorkspaceRequest.basicPassword`; the password field uses Carbon's obscured input behavior and credential fields are capped at the Carbon aside width instead of stretching across the side panel. `Bearer Token` shows a single capped `Token` field on that same right-side form. `API Key` shows `Key` and `Value` text fields plus an `Add to` `CMenu` with `Header` and `Query Param`; values live on `WorkspaceRequest.apiKeyName`, `apiKeyValue`, and `apiKeyAddTo`.
+- The workspace method selector uses `CMenu` for GET, POST, PUT, DELETE, PATCH, HEAD, and OPTIONS; menu entries have no selection icons and the selected verb keeps its method color in the trigger. Workspace auth type and API key `Add to` menus also omit selection icons.
 - Desktop uses `Dashboard` with a navigation rail and `IndexedStack`.
 - Mobile uses `MobileDashboard`, `PageBranch`, bottom navigation, and mobile-specific request/response pages.
 - `HomePage` switches between `DashboardSplitView` and mobile `RequestResponsePage` using `context.isMediumWindow`.
 - Reusable design primitives belong in `packages/apidash_design_system`.
+- Draggable panel resizing uses `CResizeHandle` in `lib/core/components/resize_handle/`; its visible divider line is 1px while the hit area stays 12px. The shell navigation panel and the workspace collections/AI dock use flex parts of 100 in local `ValueNotifier`s; drag deltas convert to parts, the content pane absorbs the remainder, and only the layout notifies so drag frames do not rebuild the workbench. Workspace side panels keep a minimum part count derived from the Carbon aside width.
 - Feature widgets belong near their feature under `lib/screens/` or in `lib/widgets/` when they are truly reusable.
 - Preserve desktop and mobile behavior unless the task is explicitly platform-scoped.
 

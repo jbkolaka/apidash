@@ -1,91 +1,68 @@
-import 'package:apidash_core/apidash_core.dart';
-import 'package:apidash_design_system/apidash_design_system.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_portal/flutter_portal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:stac/stac.dart';
-import 'models/models.dart';
-import 'providers/providers.dart';
-import 'services/services.dart';
-import 'consts.dart';
-import 'app.dart';
 
-void main() async {
+import 'core/theme/theme.dart';
+import 'features/workspace/screen/work_space.dart';
+
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Stac.initialize();
+  runApp(const ProviderScope(child: ApiDashApp()));
+}
 
-  //Load all LLMs
-  await ModelManager.fetchAvailableModels();
+/// New app root. Starts directly on the workspace workbench.
+class ApiDashApp extends StatefulWidget {
+  const ApiDashApp({super.key});
 
-  var settingsModel = await getSettingsFromSharedPrefs();
-  var onboardingStatus = await getOnboardingStatusFromSharedPrefs();
-  final initStatus = await initApp(
-    kIsDesktop,
-    settingsModel: settingsModel,
-  );
-  if (kIsDesktop) {
-    await initWindow(settingsModel: settingsModel);
+  @override
+  State<ApiDashApp> createState() => _ApiDashAppState();
+}
+
+class _ApiDashAppState extends State<ApiDashApp> with WidgetsBindingObserver {
+  late final AppThemeController _themeController;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _themeController = AppThemeController(
+      AppThemeMode.fromBrightness(
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      ),
+    );
   }
-  if (!initStatus) {
-    settingsModel = settingsModel?.copyWithPath(workspaceFolderPath: null);
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _themeController.dispose();
+    super.dispose();
   }
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        settingsProvider.overrideWith(
-          (ref) => ThemeStateNotifier(settingsModel: settingsModel),
+  @override
+  void didChangePlatformBrightness() {
+    _themeController.setThemeMode(
+      AppThemeMode.fromBrightness(
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppThemeScope(
+      controller: _themeController,
+      child: ValueListenableBuilder<AppThemeMode>(
+        valueListenable: _themeController,
+        builder: (context, mode, _) => Portal(
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'API Dash',
+            theme: AppTheme.themeDataFor(mode),
+            home: const WorkSpace(),
+          ),
         ),
-        userOnboardedProvider.overrideWith((ref) => onboardingStatus),
-      ],
-      child: const DashApp(),
-    ),
-  );
-}
-
-Future<bool> initApp(
-  bool initializeUsingPath, {
-  SettingsModel? settingsModel,
-}) async {
-  GoogleFonts.config.allowRuntimeFetching = false;
-  try {
-    debugPrint("initializeUsingPath: $initializeUsingPath");
-    debugPrint("workspaceFolderPath: ${settingsModel?.workspaceFolderPath}");
-    final openBoxesStatus = await initHiveBoxes(
-      initializeUsingPath,
-      settingsModel?.workspaceFolderPath,
+      ),
     );
-    debugPrint("openBoxesStatus: $openBoxesStatus");
-    if (openBoxesStatus) {
-      await autoClearHistory(settingsModel: settingsModel);
-    }
-    return openBoxesStatus;
-  } catch (e) {
-    debugPrint("initApp failed due to $e");
-    return false;
-  }
-}
-
-Future<void> initWindow({
-  Size? sz,
-  SettingsModel? settingsModel,
-}) async {
-  if (kIsLinux) {
-    await setupInitialWindow(
-      sz: sz ?? settingsModel?.size,
-    );
-  }
-  if (kIsMacOS || kIsWindows) {
-    if (sz != null) {
-      await setupWindow(
-        sz: sz,
-        off: const Offset(100, 100),
-      );
-    } else {
-      await setupWindow(
-        sz: settingsModel?.size,
-        off: settingsModel?.offset,
-      );
-    }
   }
 }

@@ -63,6 +63,12 @@ The app starts in `lib/main.dart` and follows this initialization sequence:
 
 ## Widget Hierarchy
 
+The active `lib/main.dart` root starts directly on `WorkSpace` inside the token-themed `MaterialApp`. The former `lib/features/home` landing page is removed; legacy dashboard landing widgets live under `lib/screens/home_page/widgets/`.
+
+The workspace `Docs` tab embeds `CMdWriter` in compact mode; request name, method, and URL seed the top-aligned editor, editor and preview panes have no section headers, preview mode is borderless, and there is no persistence callback yet. The reusable components live in `lib/core/components/md_writer/`: `CMdWriterToolbar` shows Carbon formatting buttons only in editor view plus one pencil/eye view toggle at the right end of the same row, `CMdWriter` always starts in preview view and owns the current view mode, the source editor uses token colors and `Spacing`, and `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`. The standalone target `lib/md_writer_main.dart` uses the same `AppThemeScope`/`AppTheme.themeDataFor` theme path and renders `CMdWriterPage`.
+
+The hierarchy below describes the legacy `DashApp` shell in `lib/app.dart`:
+
 ```
 DashApp (ConsumerWidget)
   └── MaterialApp
@@ -137,6 +143,21 @@ Models are defined using **Freezed** for immutability and **json_serializable** 
 | `SettingsModel` | `lib/models/settings_model.dart` | App preferences (theme, window, defaults) |
 
 The core HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) are defined in the `apidash_core` package.
+
+## Theming and UI Components
+
+- `lib/core/theme/` is the single source of design tokens. `AppThemeTokens` exposes semantic colors (background, layer, text, border, button, support, field, focus) for each `AppThemeMode`; `lib/core/theme/variables.dart` re-exports the generated token modules.
+- The app roots build their `MaterialApp` from the token themes and provide `AppThemeScope`, so tokens and theme switching are available app-wide: `lib/main.dart` (current shell) follows device brightness changes through `WidgetsBindingObserver`, mapping light to White and dark to Gray 100 via `AppThemeMode.fromBrightness`, while `lib/app.dart` (dashboard shell) follows `settingsProvider.isDark`.
+- Screens must not wrap themselves in their own `Theme(data: AppTheme...)`; set the mode through the app root/`AppThemeScope` instead.
+- Widgets read tokens with `context.tokens` (`lib/core/theme/app_theme.dart`) instead of hardcoded `Color` values. Palette constants are only for surfaces that intentionally do not follow the theme, such as code syntax highlighting.
+- Carbon-style components live in `lib/core/components/` (`CButton`, `CTextField`, `CModal`, and related widgets). Their styles resolve colors through `AppThemeTokens`, so the same widget renders correctly in White and Gray 100.
+- The `CUiShellHeader` supports an optional Carbon menu (`menuItems`, `menuIcon`) plus a trailing widget slot; `CTypography` (in `lib/core/shared/styles/variables/type.style.dart`) provides the Carbon type scale and is exported with the spacing variables.
+- Shared dialogs use `showCModal` with `CModalAction`; new app chrome should prefer core components over raw Material equivalents when an equivalent exists.
+- Draggable panel dividers use `CResizeHandle` (`lib/core/components/resize_handle/`); the visible line is 1px and the grabbable hit area is 12px. The shell navigation panel and `WorkspacePanelLayout` use int flex parts of 100 in local `ValueNotifier`s: drag deltas convert to parts and the content/workbench pane absorbs the remaining parts. Workspace side panels derive a minimum part count from `Breakpoint.asideLeftMinWidth` so narrow windows keep a readable tree. The workspace handles keep their existing keys; drag updates notify only the layout so the workbench request UI is not rebuilt per frame. `WorkSpaceResponseViewer` is a bottom-anchored `Stack` overlay in `_buildWorkbench`; it starts hidden at zero height, has no shadow, and the config pane keeps full height, so toggling the response overlay does not resize the main workbench.
+- The workspace bottom status bar toggles a right-docked `WorkSpaceAiShell` beside the workbench rather than opening the floating Dashbot overlay. Its width is held in `WorkSpace` state, clamped by a horizontal `CResizeHandle`, and its maximize state hides the collections and workbench panes. The shell is currently a static Zed-style layout preview built from Carbon toolbar/composer components; it does not run AI actions or initialize Hive-backed providers from the new app root.
+- `WorkSpaceCollectionsPanel` (`lib/features/workspace/widgets/work_space_collections_panel.dart`) owns filter, star, and view-selection state. Its header, menu definitions, row actions, method tag, and collection/services trees are split into focused widgets under `lib/features/workspace/widgets/work_space_collections/`.
+- The workspace auth tab opens `CMenu` for type selection. The menu groups standard types, vendor types, and none with `CMenuDivider`s only; it does not render "Standard Types" or "Specific/Vendor Types" section labels. Selecting `No Auth` shows a centered right-side `No Auth` heading and the explanatory "This request does not use any authorization." copy. Selecting `Basic Auth` shows a left-aligned form with `Username` and `Password` labels beside their `CTextField`s in horizontal rows; values live on `WorkspaceRequest.basicUsername` and `WorkspaceRequest.basicPassword` and are edited through `WorkSpaceConfigTabs` callbacks; fields are capped at the Carbon aside width so they do not stretch across the side panel. Selecting `Bearer Token` moves the single `Token` field to the same right-side form with matching label-row layout and width cap. Selecting `API Key` shows `Key` and `Value` fields plus an `Add to` `CMenu` with `Header` and `Query Param` entries; values live on `WorkspaceRequest.apiKeyName`, `apiKeyValue`, and `apiKeyAddTo`.
+- `WorkSpaceUrlBar` opens `CMenu` for the HTTP method list. The field-style trigger keeps its open state and the existing `workspaceMethodColor` token mapping; menu entries have no selection icons. The auth type and API key `Add to` menus use plain `CMenuItem`s without selection icons too.
 
 ## Persistent Storage (Hive)
 

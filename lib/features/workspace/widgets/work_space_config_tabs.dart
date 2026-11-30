@@ -1,0 +1,1138 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/carbon.dart';
+import 'work_space_model.dart';
+import 'work_space_tooltip_label.dart';
+
+/// Request configuration tabs: params, authorization, headers, body, settings.
+class WorkSpaceConfigTabs extends StatefulWidget {
+  const WorkSpaceConfigTabs({
+    super.key,
+    required this.request,
+    required this.onQueryParamsChanged,
+    required this.onHeadersChanged,
+    required this.onAuthTypeChanged,
+    required this.onBearerTokenChanged,
+    required this.onBasicUsernameChanged,
+    required this.onBasicPasswordChanged,
+    required this.onApiKeyNameChanged,
+    required this.onApiKeyValueChanged,
+    required this.onApiKeyAddToChanged,
+    required this.onBodyTypeChanged,
+    required this.onBodyChanged,
+  });
+
+  final WorkspaceRequest request;
+  final ValueChanged<List<WorkspaceKeyValue>> onQueryParamsChanged;
+  final ValueChanged<List<WorkspaceKeyValue>> onHeadersChanged;
+  final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
+  final ValueChanged<String> onBearerTokenChanged;
+  final ValueChanged<String> onBasicUsernameChanged;
+  final ValueChanged<String> onBasicPasswordChanged;
+  final ValueChanged<String> onApiKeyNameChanged;
+  final ValueChanged<String> onApiKeyValueChanged;
+  final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
+  final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
+  final ValueChanged<String> onBodyChanged;
+
+  @override
+  State<WorkSpaceConfigTabs> createState() => _WorkSpaceConfigTabsState();
+}
+
+class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
+  int _selectedIndex = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final request = widget.request;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CContentSwitcher(
+          props: CContentSwitcherProps(
+            size: CContentSwitcherSize.sm,
+            initialIndex: _selectedIndex,
+            options: [
+              const CContentSwitcherOption(label: 'Docs'),
+              const CContentSwitcherOption(label: 'Params'),
+              const CContentSwitcherOption(label: 'Authorization'),
+              CContentSwitcherOption(
+                label: 'Headers (${request.headers.length})',
+              ),
+              const CContentSwitcherOption(label: 'Body'),
+              const CContentSwitcherOption(label: 'Scripts'),
+              const CContentSwitcherOption(label: 'Settings'),
+            ],
+            onSelectionChanged: (index) =>
+                setState(() => _selectedIndex = index),
+          ),
+        ),
+        Expanded(
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              _DocsTab(request: request),
+              _KeyValueTab(
+                title: 'Query parameters',
+                items: request.queryParams,
+                onAdd: () => widget.onQueryParamsChanged([
+                  ...request.queryParams,
+                  const WorkspaceKeyValue(key: '', value: ''),
+                ]),
+                onChanged: (index, item) {
+                  final items = [...request.queryParams];
+                  items[index] = item;
+                  widget.onQueryParamsChanged(items);
+                },
+                onRemove: (index) {
+                  final items = [...request.queryParams]..removeAt(index);
+                  widget.onQueryParamsChanged(items);
+                },
+              ),
+              _AuthTab(
+                authType: request.authType,
+                token: request.bearerToken,
+                username: request.basicUsername,
+                password: request.basicPassword,
+                apiKeyName: request.apiKeyName,
+                apiKeyValue: request.apiKeyValue,
+                apiKeyAddTo: request.apiKeyAddTo,
+                onAuthTypeChanged: widget.onAuthTypeChanged,
+                onTokenChanged: widget.onBearerTokenChanged,
+                onUsernameChanged: widget.onBasicUsernameChanged,
+                onPasswordChanged: widget.onBasicPasswordChanged,
+                onApiKeyNameChanged: widget.onApiKeyNameChanged,
+                onApiKeyValueChanged: widget.onApiKeyValueChanged,
+                onApiKeyAddToChanged: widget.onApiKeyAddToChanged,
+              ),
+              _KeyValueTab(
+                title: 'Headers',
+                items: request.headers,
+                onAdd: () => widget.onHeadersChanged([
+                  ...request.headers,
+                  const WorkspaceKeyValue(key: '', value: ''),
+                ]),
+                onChanged: (index, item) {
+                  final items = [...request.headers];
+                  items[index] = item;
+                  widget.onHeadersChanged(items);
+                },
+                onRemove: (index) {
+                  final items = [...request.headers]..removeAt(index);
+                  widget.onHeadersChanged(items);
+                },
+              ),
+              _BodyTab(
+                bodyType: request.bodyType,
+                body: request.rawBody,
+                onBodyTypeChanged: widget.onBodyTypeChanged,
+                onBodyChanged: widget.onBodyChanged,
+              ),
+              const _ScriptsTab(),
+              const _SettingsTab(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DocsTab extends StatelessWidget {
+  const _DocsTab({required this.request});
+
+  final WorkspaceRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
+      child: CMdWriter(
+        key: ValueKey(request.id),
+        initialMarkdown: _initialDocs(request),
+        compact: true,
+      ),
+    );
+  }
+
+  String _initialDocs(WorkspaceRequest request) {
+    return '# ${request.name}\n\n'
+        '${request.method} `${request.url}`\n\n'
+        'Add a description for this request so your team knows what it does.\n';
+  }
+}
+
+class _ScriptsTab extends StatefulWidget {
+  const _ScriptsTab();
+
+  @override
+  State<_ScriptsTab> createState() => _ScriptsTabState();
+}
+
+class _ScriptsTabState extends State<_ScriptsTab> {
+  final TextEditingController _preRequestController = TextEditingController();
+  final TextEditingController _postResponseController = TextEditingController();
+
+  @override
+  void dispose() {
+    _preRequestController.dispose();
+    _postResponseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Scripts',
+            style: TypeScale.heading03.copyWith(color: tokens.textPrimary),
+          ),
+          const SizedBox(height: Spacing.v16px1remSpacing05),
+          Text(
+            'Pre-request',
+            style: TypeScale.label01.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: Spacing.v8px05remSpacing03),
+          _ScriptBox(
+            controller: _preRequestController,
+            hint: '// Runs before the request is sent',
+          ),
+          const SizedBox(height: Spacing.v16px1remSpacing05),
+          Text(
+            'Post-response',
+            style: TypeScale.label01.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: Spacing.v8px05remSpacing03),
+          _ScriptBox(
+            controller: _postResponseController,
+            hint: '// Runs after the response is received',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScriptBox extends StatelessWidget {
+  const _ScriptBox({required this.controller, required this.hint});
+
+  final TextEditingController controller;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Container(
+      height: 96,
+      padding: const EdgeInsets.all(Spacing.v8px05remSpacing03),
+      decoration: BoxDecoration(
+        color: tokens.field01,
+        border: Border.all(color: tokens.borderSubtle01),
+      ),
+      child: TextField(
+        controller: controller,
+        maxLines: null,
+        expands: true,
+        style: TypeScale.bodyCompact01.copyWith(color: tokens.textPrimary),
+        cursorColor: tokens.textPrimary,
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          hintText: hint,
+          hintStyle: TypeScale.bodyCompact01.copyWith(
+            color: tokens.textPlaceholder,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthTab extends StatefulWidget {
+  const _AuthTab({
+    required this.authType,
+    required this.token,
+    required this.username,
+    required this.password,
+    required this.apiKeyName,
+    required this.apiKeyValue,
+    required this.apiKeyAddTo,
+    required this.onAuthTypeChanged,
+    required this.onTokenChanged,
+    required this.onUsernameChanged,
+    required this.onPasswordChanged,
+    required this.onApiKeyNameChanged,
+    required this.onApiKeyValueChanged,
+    required this.onApiKeyAddToChanged,
+  });
+
+  final WorkspaceAuthType authType;
+  final String token;
+  final String username;
+  final String password;
+  final String apiKeyName;
+  final String apiKeyValue;
+  final WorkspaceApiKeyAddTo apiKeyAddTo;
+  final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
+  final ValueChanged<String> onTokenChanged;
+  final ValueChanged<String> onUsernameChanged;
+  final ValueChanged<String> onPasswordChanged;
+  final ValueChanged<String> onApiKeyNameChanged;
+  final ValueChanged<String> onApiKeyValueChanged;
+  final ValueChanged<WorkspaceApiKeyAddTo> onApiKeyAddToChanged;
+
+  @override
+  State<_AuthTab> createState() => _AuthTabState();
+}
+
+class _AuthTabState extends State<_AuthTab> {
+  static const _standardTypes = [
+    WorkspaceAuthType.oauth2,
+    WorkspaceAuthType.apiKey,
+    WorkspaceAuthType.basicAuth,
+    WorkspaceAuthType.bearerToken,
+    WorkspaceAuthType.digestAuth,
+    WorkspaceAuthType.hawkAuthentication,
+    WorkspaceAuthType.jwtBearer,
+    WorkspaceAuthType.oauth1,
+  ];
+
+  static const _vendorTypes = [
+    WorkspaceAuthType.akamaiEdgegrid,
+    WorkspaceAuthType.asap,
+    WorkspaceAuthType.awsSignature,
+    WorkspaceAuthType.ntlmAuthentication,
+  ];
+
+  bool _isAuthMenuOpen = false;
+  bool _isApiKeyMenuOpen = false;
+  TapGestureRecognizer? _authDocsRecognizer;
+
+  TapGestureRecognizer
+  get _authDocsLinkRecognizer => _authDocsRecognizer ??= TapGestureRecognizer()
+    ..onTap = () {
+      launchUrl(
+        Uri.parse(
+          'https://learning.postman.com/docs/sending-requests/authorization/',
+        ),
+      );
+    };
+
+  @override
+  void dispose() {
+    _authDocsRecognizer?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableHeight = constraints.maxHeight.isFinite
+            ? constraints.maxHeight - Spacing.v32px2remSpacing07
+            : 0.0;
+        final minHeight = availableHeight > 0 ? availableHeight : 0.0;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 280,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Type',
+                          style: TypeScale.label01.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.v8px05remSpacing03),
+                        Builder(
+                          builder: (context) => _buildTrigger(context, tokens),
+                        ),
+                        const SizedBox(height: 14),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: RichText(
+                            text: TextSpan(
+                              style: TypeScale.caption01.copyWith(
+                                color: tokens.textSecondary,
+                                fontFamily: CFonts.primaryRegular,
+                              ),
+                              children: [
+                                const TextSpan(
+                                  text:
+                                      'The authorization data will be automatically '
+                                      'generated when you send the request. ',
+                                ),
+                                TextSpan(
+                                  text: 'Learn more about authorization ↗',
+                                  style: TextStyle(color: tokens.linkPrimary),
+                                  recognizer: _authDocsLinkRecognizer,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: tokens.borderSubtle01,
+                  ),
+                  if (widget.authType == WorkspaceAuthType.none)
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(
+                            Spacing.v16px1remSpacing05,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                'No Auth',
+                                style: TypeScale.heading03.copyWith(
+                                  color: tokens.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              Text(
+                                'This request does not use any authorization.',
+                                textAlign: TextAlign.center,
+                                style: TypeScale.bodyCompact01.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.basicAuth)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'basic',
+                                label: 'Username',
+                                value: widget.username,
+                                onChanged: widget.onUsernameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'basic',
+                                label: 'Password',
+                                value: widget.password,
+                                obscureText: true,
+                                onChanged: widget.onPasswordChanged,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.bearerToken)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'bearer',
+                                label: 'Token',
+                                value: widget.token,
+                                hint: 'Paste bearer token here',
+                                onChanged: widget.onTokenChanged,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.apiKey)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'api-key-name',
+                                label: 'Key',
+                                value: widget.apiKeyName,
+                                onChanged: widget.onApiKeyNameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'api-key-value',
+                                label: 'Value',
+                                value: widget.apiKeyValue,
+                                onChanged: widget.onApiKeyValueChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _apiKeyAddToRow(tokens),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const Expanded(child: SizedBox.shrink()),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTrigger(BuildContext context, AppThemeTokens tokens) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openAuthMenu(context),
+        hoverColor: tokens.layerHover01,
+        child: Container(
+          width: 280,
+          height: Spacing.v40px25remSpacing08,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(
+              color: _isAuthMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.authType.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Icon(CIcons.chevronDown, size: 16, color: tokens.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAuthMenu(BuildContext context) async {
+    if (_isAuthMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isAuthMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceAuthType>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: _authMenuEntries(),
+          size: CMenuSize.sm,
+          minWidth: 280,
+          maxWidth: 280,
+          onSelect: (value) {
+            if (value is WorkspaceAuthType) {
+              widget.onAuthTypeChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isAuthMenuOpen = false);
+    }
+  }
+
+  List<CMenuEntry> _authMenuEntries() {
+    final entries = <CMenuEntry>[
+      for (final type in _standardTypes) _authMenuItem(type),
+      const CMenuDivider(),
+      for (final type in _vendorTypes) _authMenuItem(type),
+      const CMenuDivider(),
+      _authMenuItem(WorkspaceAuthType.none),
+    ];
+    return entries;
+  }
+
+  CMenuItem _authMenuItem(WorkspaceAuthType type) {
+    return CMenuItem(label: type.label, value: type);
+  }
+
+  Widget _apiKeyAddToRow(AppThemeTokens tokens) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            'Add to',
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: Builder(
+              builder: (context) => _buildApiKeyAddToTrigger(context, tokens),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildApiKeyAddToTrigger(BuildContext context, AppThemeTokens tokens) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openApiKeyAddToMenu(context),
+        hoverColor: tokens.layerHover01,
+        child: Container(
+          width: double.infinity,
+          height: Spacing.v40px25remSpacing08,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(
+              color: _isApiKeyMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.apiKeyAddTo.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Icon(CIcons.chevronDown, size: 16, color: tokens.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openApiKeyAddToMenu(BuildContext context) async {
+    if (_isApiKeyMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isApiKeyMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceApiKeyAddTo>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.header),
+            _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo.queryParam),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceApiKeyAddTo) {
+              widget.onApiKeyAddToChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isApiKeyMenuOpen = false);
+    }
+  }
+
+  CMenuItem _apiKeyAddToMenuItem(WorkspaceApiKeyAddTo location) {
+    return CMenuItem(label: location.label, value: location);
+  }
+
+  Widget _credentialFieldRow({
+    required AppThemeTokens tokens,
+    required String keyPrefix,
+    required String label,
+    required String value,
+    required ValueChanged<String> onChanged,
+    String? hint,
+    bool obscureText = false,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            label,
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: _ControlledTextField(
+              key: ValueKey('$keyPrefix-${label.toLowerCase()}-$value'),
+              initialValue: value,
+              semanticLabel: label,
+              hint: hint ?? label,
+              obscureText: obscureText,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BodyTab extends StatefulWidget {
+  const _BodyTab({
+    required this.bodyType,
+    required this.body,
+    required this.onBodyTypeChanged,
+    required this.onBodyChanged,
+  });
+
+  final WorkspaceBodyType bodyType;
+  final String body;
+  final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
+  final ValueChanged<String> onBodyChanged;
+
+  @override
+  State<_BodyTab> createState() => _BodyTabState();
+}
+
+class _BodyTabState extends State<_BodyTab> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.body);
+  }
+
+  @override
+  void didUpdateWidget(covariant _BodyTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.body != _controller.text && widget.body != oldWidget.body) {
+      _controller.text = widget.body;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final isJson = widget.bodyType == WorkspaceBodyType.json;
+
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.v12px075remSpacing04),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CContentSwitcher(
+            props: CContentSwitcherProps(
+              size: CContentSwitcherSize.sm,
+              expand: false,
+              initialIndex: isJson ? 1 : 0,
+              options: const [
+                CContentSwitcherOption(label: 'none'),
+                CContentSwitcherOption(label: 'raw (JSON)'),
+              ],
+              onSelectionChanged: (index) => widget.onBodyTypeChanged(
+                index == 1 ? WorkspaceBodyType.json : WorkspaceBodyType.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.v8px05remSpacing03),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(Spacing.v8px05remSpacing03),
+              decoration: BoxDecoration(
+                color: tokens.field01,
+                border: Border.all(color: tokens.borderSubtle01),
+              ),
+              child: TextField(
+                controller: _controller,
+                maxLines: null,
+                expands: true,
+                enabled: isJson,
+                style: TypeScale.bodyCompact01.copyWith(
+                  color: tokens.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Request body (JSON)',
+                  hintStyle: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPlaceholder,
+                  ),
+                  border: InputBorder.none,
+                ),
+                onChanged: widget.onBodyChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KeyValueTab extends StatelessWidget {
+  const _KeyValueTab({
+    required this.title,
+    required this.items,
+    required this.onAdd,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final String title;
+  final List<WorkspaceKeyValue> items;
+  final VoidCallback onAdd;
+  final void Function(int index, WorkspaceKeyValue item) onChanged;
+  final void Function(int index) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.v12px075remSpacing04),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TypeScale.label01.copyWith(
+                    color: tokens.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              CButton(
+                label: 'Add row',
+                size: CButtonSize.sm,
+                kind: CButtonKind.ghost,
+                icon: Icon(CIcons.add, size: 14, color: tokens.iconInteractive),
+                onTap: onAdd,
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.v8px05remSpacing03),
+          Expanded(
+            child: ListView.separated(
+              itemCount: items.length,
+              separatorBuilder: (context, index) =>
+                  Divider(height: 1, color: tokens.borderSubtle00),
+              itemBuilder: (context, index) => _KeyValueRow(
+                key: ValueKey('$index-${items[index].key}'),
+                item: items[index],
+                onChanged: (item) => onChanged(index, item),
+                onRemove: () => onRemove(index),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ControlledTextField extends StatefulWidget {
+  const _ControlledTextField({
+    super.key,
+    required this.initialValue,
+    required this.semanticLabel,
+    required this.hint,
+    required this.onChanged,
+    this.obscureText = false,
+  });
+
+  final String initialValue;
+  final String semanticLabel;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final bool obscureText;
+
+  @override
+  State<_ControlledTextField> createState() => _ControlledTextFieldState();
+}
+
+class _ControlledTextFieldState extends State<_ControlledTextField> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CTextField(
+      controller: _controller,
+      semanticLabel: widget.semanticLabel,
+      hint: widget.hint,
+      obscureText: widget.obscureText,
+      onChanged: widget.onChanged,
+    );
+  }
+}
+
+class _KeyValueRow extends StatelessWidget {
+  const _KeyValueRow({
+    super.key,
+    required this.item,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final WorkspaceKeyValue item;
+  final ValueChanged<WorkspaceKeyValue> onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Row(
+      children: [
+        CCheckbox(
+          value: item.enabled,
+          onChange: (value) => onChanged(item.copyWith(enabled: value)),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Expanded(
+          flex: 2,
+          child: _ControlledTextField(
+            initialValue: item.key,
+            semanticLabel: 'Key',
+            hint: 'Key',
+            onChanged: (value) => onChanged(item.copyWith(key: value)),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Expanded(
+          flex: 3,
+          child: _ControlledTextField(
+            initialValue: item.value,
+            semanticLabel: 'Value',
+            hint: 'Value',
+            onChanged: (value) => onChanged(item.copyWith(value: value)),
+          ),
+        ),
+        WorkSpaceTooltipLabel(
+          label: 'Remove row',
+          child: SizedBox(
+            width: 14,
+            height: 14,
+            child: InkWell(
+              onTap: onRemove,
+              child: Icon(CIcons.close, size: 14, color: tokens.iconSecondary),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsTab extends StatefulWidget {
+  const _SettingsTab();
+
+  @override
+  State<_SettingsTab> createState() => _SettingsTabState();
+}
+
+class _SettingsTabState extends State<_SettingsTab> {
+  bool _followRedirects = true;
+  bool _verifySsl = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Request settings',
+            style: TypeScale.heading03.copyWith(color: tokens.textPrimary),
+          ),
+          const SizedBox(height: Spacing.v16px1remSpacing05),
+          _ToggleSetting(
+            label: 'Follow HTTP redirects',
+            value: _followRedirects,
+            onToggle: (value) => setState(() => _followRedirects = value),
+          ),
+          _ToggleSetting(
+            label: 'Enable SSL certificate verification',
+            value: _verifySsl,
+            onToggle: (value) => setState(() => _verifySsl = value),
+          ),
+          const SizedBox(height: Spacing.v8px05remSpacing03),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Request timeout',
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                '30000 ms',
+                style: TypeScale.bodyCompact01.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToggleSetting extends StatelessWidget {
+  const _ToggleSetting({
+    required this.label,
+    required this.value,
+    required this.onToggle,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.v12px075remSpacing04),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TypeScale.bodyCompact01.copyWith(
+                color: tokens.textPrimary,
+              ),
+            ),
+          ),
+          CToggle(
+            size: CToggleSize.sm,
+            showStatusLabel: false,
+            value: value,
+            onToggle: onToggle,
+          ),
+        ],
+      ),
+    );
+  }
+}
