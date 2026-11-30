@@ -36,6 +36,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CMenu), findsNothing);
-    expect(find.text('No Auth'), findsOneWidget);
+    expect(find.text('No Auth'), findsNWidgets(2));
+    expect(
+      find.text('This request does not use any authorization.'),
+      findsOneWidget,
+    );
   });
 }
