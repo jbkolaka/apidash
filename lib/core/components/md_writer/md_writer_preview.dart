@@ -5,9 +5,10 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:apidash/core/carbon.dart' hide Theme;
 
 class CMdWriterPreview extends StatelessWidget {
-  const CMdWriterPreview({super.key, required this.data});
+  const CMdWriterPreview({super.key, required this.data, this.compact = false});
 
   final String data;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +36,7 @@ class CMdWriterPreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 40,
+          height: compact ? 32 : 40,
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.v16px1remSpacing05,
           ),
@@ -53,7 +54,11 @@ class CMdWriterPreview extends StatelessWidget {
         ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Spacing.v24px15remSpacing06),
+            padding: EdgeInsets.all(
+              compact
+                  ? Spacing.v12px075remSpacing04
+                  : Spacing.v24px15remSpacing06,
+            ),
             child: MarkdownBody(
               data: data.trim().isEmpty ? '_Nothing to preview yet._' : data,
               selectable: true,
