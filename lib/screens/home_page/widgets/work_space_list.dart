@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/carbon.dart';
-import '../../workspace/screen/work_space.dart';
+import '../../../features/workspace/screen/work_space.dart';
 
 class WorkSpaceBody extends StatefulWidget {
   const WorkSpaceBody({super.key});
