@@ -73,6 +73,9 @@ void main() {
             onBearerTokenChanged: (_) {},
             onBasicUsernameChanged: usernames.add,
             onBasicPasswordChanged: passwords.add,
+            onApiKeyNameChanged: (_) {},
+            onApiKeyValueChanged: (_) {},
+            onApiKeyAddToChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
@@ -132,5 +135,79 @@ void main() {
 
     expect(usernames, ['user-2']);
     expect(passwords, ['pass-2']);
+  });
+
+  testWidgets('api key shows key and value fields with add-to menu', (
+    tester,
+  ) async {
+    final names = <String>[];
+    final values = <String>[];
+    final addTos = <WorkspaceApiKeyAddTo>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkSpaceConfigTabs(
+            request: workspaceSeedRequests().first.copyWith(
+              authType: WorkspaceAuthType.apiKey,
+              apiKeyName: 'X-API-Key',
+              apiKeyValue: 'secret-1',
+              apiKeyAddTo: WorkspaceApiKeyAddTo.header,
+            ),
+            onQueryParamsChanged: (_) {},
+            onHeadersChanged: (_) {},
+            onAuthTypeChanged: (_) {},
+            onBearerTokenChanged: (_) {},
+            onBasicUsernameChanged: (_) {},
+            onBasicPasswordChanged: (_) {},
+            onApiKeyNameChanged: names.add,
+            onApiKeyValueChanged: values.add,
+            onApiKeyAddToChanged: addTos.add,
+            onBodyTypeChanged: (_) {},
+            onBodyChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Key'), findsNWidgets(2));
+    expect(find.text('Value'), findsNWidgets(2));
+    expect(find.text('Add to'), findsOneWidget);
+    expect(find.text('Header'), findsOneWidget);
+    expect(find.byType(CTextField), findsNWidgets(2));
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CTextField && widget.semanticLabel == 'Key',
+        ),
+        matching: find.byType(EditableText),
+      ),
+      'X-New-Key',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CTextField && widget.semanticLabel == 'Value',
+        ),
+        matching: find.byType(EditableText),
+      ),
+      'secret-2',
+    );
+
+    expect(names, ['X-New-Key']);
+    expect(values, ['secret-2']);
+
+    await tester.tap(find.text('Header'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CMenu), findsOneWidget);
+    expect(find.text('Header'), findsNWidgets(2));
+    expect(find.text('Query Param'), findsOneWidget);
+
+    await tester.tap(find.text('Query Param'));
+    await tester.pumpAndSettle();
+
+    expect(addTos, [WorkspaceApiKeyAddTo.queryParam]);
   });
 }
