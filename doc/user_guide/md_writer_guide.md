@@ -8,7 +8,7 @@ Open any request in the workspace and select the **Docs** tab. The editor opens 
 
 ## View modes
 
-One toggle button sits at the far end of the formatting toolbar, on the same row as the other icons. The writer opens in editor view: the button shows an eye to switch to preview, then changes to a pencil to return to editing. The editor and preview panes have no separate section headers.
+One toggle button sits at the right end of the formatting toolbar, on the same row as the other icons. The writer opens in editor view: the button shows an eye to switch to preview, then changes to a pencil to return to editing. The editor and preview panes have no separate section headers.
 
 ## Run the standalone demo
 
@@ -21,7 +21,7 @@ The app opens on `CMdWriterPage` in editor view; use the eye button in the toolb
 ## Components
 
 - `CMdWriter` owns the source text, selection, view mode, and formatting actions.
-- `CMdWriterToolbar` exposes Carbon icon-only formatting buttons plus one pencil/eye view toggle at the far end of the same row.
+- `CMdWriterToolbar` exposes Carbon icon-only formatting buttons plus one pencil/eye view toggle at the right end of the same row.
 - `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`.
 
 All colors come from `context.tokens`, and layout uses the shared `Spacing` values from `lib/core`.
