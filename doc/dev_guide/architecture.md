@@ -65,7 +65,7 @@ The app starts in `lib/main.dart` and follows this initialization sequence:
 
 The active `lib/main.dart` root starts directly on `WorkSpace` inside the token-themed `MaterialApp`. The former `lib/features/home` landing page is removed; legacy dashboard landing widgets live under `lib/screens/home_page/widgets/`.
 
-The standalone MD writer demo target `lib/md_writer_main.dart` uses the same `AppThemeScope`/`AppTheme.themeDataFor` theme path and renders `CMdWriterPage`. Its reusable components live in `lib/core/components/md_writer/`: `CMdWriterToolbar` provides Carbon icon buttons, the source editor uses token colors and `Spacing`, and `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`.
+The workspace `Docs` tab embeds `CMdWriter` in compact mode; request name, method, and URL seed the top-aligned editor, and there is no persistence callback yet. The reusable components live in `lib/core/components/md_writer/`: `CMdWriterToolbar` provides Carbon icon buttons, `CMdWriter` owns split/editor/preview view modes through header pencil and eye toggles, the source editor uses token colors and `Spacing`, and `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`. The standalone target `lib/md_writer_main.dart` uses the same `AppThemeScope`/`AppTheme.themeDataFor` theme path and renders `CMdWriterPage`.
 
 The hierarchy below describes the legacy `DashApp` shell in `lib/app.dart`:
 
