@@ -3,14 +3,14 @@ import 'package:flutter_portal/flutter_portal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/theme.dart';
-import 'features/home/screen/home.dart';
+import 'features/workspace/screen/work_space.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: ApiDashApp()));
 }
 
-/// New app root. Starts on the fresh home page.
+/// New app root. Starts directly on the workspace workbench.
 class ApiDashApp extends StatefulWidget {
   const ApiDashApp({super.key});
 
@@ -59,7 +59,7 @@ class _ApiDashAppState extends State<ApiDashApp> with WidgetsBindingObserver {
             debugShowCheckedModeBanner: false,
             title: 'API Dash',
             theme: AppTheme.themeDataFor(mode),
-            home: const Home(),
+            home: const WorkSpace(),
           ),
         ),
       ),
