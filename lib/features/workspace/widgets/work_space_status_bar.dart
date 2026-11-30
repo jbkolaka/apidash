@@ -38,52 +38,63 @@ class WorkSpaceStatusBar extends StatelessWidget {
         color: tokens.layer01,
         border: Border(top: BorderSide(color: tokens.borderSubtle01)),
       ),
-      child: Row(
-        children: [
-          _PanelToggle(
-            icon: isCollectionsVisible
-                ? CIcons.openPanelFilledLeft
-                : CIcons.openPanelLeft,
-            tooltip: isCollectionsVisible
-                ? 'Hide collections panel'
-                : 'Show collections panel',
-            onTap: onToggleCollections,
-          ),
-          const SizedBox(width: Spacing.v4px025remSpacing02),
-          _PanelToggle(
-            icon: isResponseVisible
-                ? CIcons.openPanelFilledBottom
-                : CIcons.openPanelBottom,
-            tooltip: isResponseVisible
-                ? 'Hide response panel'
-                : 'Show response panel',
-            onTap: onToggleResponse,
-          ),
-          const SizedBox(width: Spacing.v8px05remSpacing03),
-          Container(
-            width: Spacing.v8px05remSpacing03,
-            height: Spacing.v8px05remSpacing03,
-            decoration: BoxDecoration(
-              color: tokens.supportSuccess,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: Spacing.v4px025remSpacing02 + 2),
-          _StatusText(label: 'Online', color: tokens.textSecondary),
-          const SizedBox(width: Spacing.v12px075remSpacing04),
-          _StatusText(
-            label: 'Env: ${environment ?? 'None'}',
-            color: tokens.textSecondary,
-          ),
-          const SizedBox(width: Spacing.v12px075remSpacing04),
-          _StatusText(label: 'Port: $port', color: tokens.textSecondary),
-          const Spacer(),
-          const _StatusText(label: 'API Dash (Flutter)'),
-          const SizedBox(width: Spacing.v12px075remSpacing04),
-          const _StatusText(label: 'UTF-8'),
-          const SizedBox(width: Spacing.v12px075remSpacing04),
-          _AiAgentToggle(isActive: isAiShellVisible, onTap: onToggleAiShell),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 1000;
+
+          return Row(
+            children: [
+              _PanelToggle(
+                icon: isCollectionsVisible
+                    ? CIcons.openPanelFilledLeft
+                    : CIcons.openPanelLeft,
+                tooltip: isCollectionsVisible
+                    ? 'Hide collections panel'
+                    : 'Show collections panel',
+                onTap: onToggleCollections,
+              ),
+              const SizedBox(width: Spacing.v4px025remSpacing02),
+              _PanelToggle(
+                icon: isResponseVisible
+                    ? CIcons.openPanelFilledBottom
+                    : CIcons.openPanelBottom,
+                tooltip: isResponseVisible
+                    ? 'Hide response panel'
+                    : 'Show response panel',
+                onTap: onToggleResponse,
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Container(
+                width: Spacing.v8px05remSpacing03,
+                height: Spacing.v8px05remSpacing03,
+                decoration: BoxDecoration(
+                  color: tokens.supportSuccess,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: Spacing.v4px025remSpacing02 + 2),
+              _StatusText(label: 'Online', color: tokens.textSecondary),
+              const SizedBox(width: Spacing.v12px075remSpacing04),
+              _StatusText(
+                label: 'Env: ${environment ?? 'None'}',
+                color: tokens.textSecondary,
+              ),
+              const SizedBox(width: Spacing.v12px075remSpacing04),
+              _StatusText(label: 'Port: $port', color: tokens.textSecondary),
+              const Spacer(),
+              if (!compact) ...[
+                const _StatusText(label: 'API Dash (Flutter)'),
+                const SizedBox(width: Spacing.v12px075remSpacing04),
+                const _StatusText(label: 'UTF-8'),
+                const SizedBox(width: Spacing.v12px075remSpacing04),
+              ],
+              _AiAgentToggle(
+                isActive: isAiShellVisible,
+                onTap: onToggleAiShell,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
