@@ -182,6 +182,32 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onApiKeyAddToChanged: (location) => _updateActiveRequest(
                     request.copyWith(apiKeyAddTo: location),
                   ),
+                  onDigestUsernameChanged: (username) => _updateActiveRequest(
+                    request.copyWith(digestUsername: username),
+                  ),
+                  onDigestPasswordChanged: (password) => _updateActiveRequest(
+                    request.copyWith(digestPassword: password),
+                  ),
+                  onDigestRealmChanged: (realm) => _updateActiveRequest(
+                    request.copyWith(digestRealm: realm),
+                  ),
+                  onDigestNonceChanged: (nonce) => _updateActiveRequest(
+                    request.copyWith(digestNonce: nonce),
+                  ),
+                  onDigestAlgorithmChanged: (algorithm) => _updateActiveRequest(
+                    request.copyWith(digestAlgorithm: algorithm),
+                  ),
+                  onDigestQopChanged: (qop) =>
+                      _updateActiveRequest(request.copyWith(digestQop: qop)),
+                  onDigestNonceCountChanged: (count) => _updateActiveRequest(
+                    request.copyWith(digestNonceCount: count),
+                  ),
+                  onDigestClientNonceChanged: (nonce) => _updateActiveRequest(
+                    request.copyWith(digestClientNonce: nonce),
+                  ),
+                  onDigestOpaqueChanged: (opaque) => _updateActiveRequest(
+                    request.copyWith(digestOpaque: opaque),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
