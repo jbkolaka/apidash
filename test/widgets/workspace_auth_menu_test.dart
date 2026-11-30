@@ -80,6 +80,15 @@ void main() {
             onApiKeyNameChanged: (_) {},
             onApiKeyValueChanged: (_) {},
             onApiKeyAddToChanged: (_) {},
+            onDigestUsernameChanged: (_) {},
+            onDigestPasswordChanged: (_) {},
+            onDigestRealmChanged: (_) {},
+            onDigestNonceChanged: (_) {},
+            onDigestAlgorithmChanged: (_) {},
+            onDigestQopChanged: (_) {},
+            onDigestNonceCountChanged: (_) {},
+            onDigestClientNonceChanged: (_) {},
+            onDigestOpaqueChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
@@ -167,6 +176,15 @@ void main() {
             onApiKeyNameChanged: names.add,
             onApiKeyValueChanged: values.add,
             onApiKeyAddToChanged: addTos.add,
+            onDigestUsernameChanged: (_) {},
+            onDigestPasswordChanged: (_) {},
+            onDigestRealmChanged: (_) {},
+            onDigestNonceChanged: (_) {},
+            onDigestAlgorithmChanged: (_) {},
+            onDigestQopChanged: (_) {},
+            onDigestNonceCountChanged: (_) {},
+            onDigestClientNonceChanged: (_) {},
+            onDigestOpaqueChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
@@ -218,5 +236,137 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(addTos, [WorkspaceApiKeyAddTo.queryParam]);
+  });
+
+  testWidgets('digest auth shows advanced fields in an accordion', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final usernames = <String>[];
+    final passwords = <String>[];
+    final realms = <String>[];
+    final nonces = <String>[];
+    final algorithms = <WorkspaceDigestAlgorithm>[];
+    final qops = <String>[];
+    final nonceCounts = <String>[];
+    final clientNonces = <String>[];
+    final opaques = <String>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkSpaceConfigTabs(
+            request: workspaceSeedRequests().first.copyWith(
+              authType: WorkspaceAuthType.digestAuth,
+              digestUsername: 'digest-user',
+              digestPassword: 'digest-pass',
+            ),
+            onQueryParamsChanged: (_) {},
+            onHeadersChanged: (_) {},
+            onAuthTypeChanged: (_) {},
+            onBearerTokenChanged: (_) {},
+            onBasicUsernameChanged: (_) {},
+            onBasicPasswordChanged: (_) {},
+            onApiKeyNameChanged: (_) {},
+            onApiKeyValueChanged: (_) {},
+            onApiKeyAddToChanged: (_) {},
+            onDigestUsernameChanged: usernames.add,
+            onDigestPasswordChanged: passwords.add,
+            onDigestRealmChanged: realms.add,
+            onDigestNonceChanged: nonces.add,
+            onDigestAlgorithmChanged: algorithms.add,
+            onDigestQopChanged: qops.add,
+            onDigestNonceCountChanged: nonceCounts.add,
+            onDigestClientNonceChanged: clientNonces.add,
+            onDigestOpaqueChanged: opaques.add,
+            onBodyTypeChanged: (_) {},
+            onBodyChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CTextField), findsNWidgets(2));
+    expect(find.byType(CAccordion), findsOneWidget);
+    expect(find.text('Advanced configuration'), findsOneWidget);
+    expect(find.text('Realm'), findsNothing);
+    expect(find.text('Algorithm'), findsNothing);
+
+    await tester.tap(find.text('Advanced configuration'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Api-dash auto-generates default values for some of these fields '
+        'unless a value is specified.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(CTextField), findsNWidgets(8));
+    expect(find.text('Realm'), findsNWidgets(2));
+    expect(find.text('Nonce'), findsNWidgets(2));
+    expect(find.text('Algorithm'), findsOneWidget);
+    expect(find.text('MD5'), findsOneWidget);
+    expect(find.text('Qop'), findsNWidgets(2));
+    expect(find.text('Nonce count'), findsNWidgets(2));
+    expect(find.text('Client nonce'), findsNWidgets(2));
+    expect(find.text('Opaque'), findsNWidgets(2));
+
+    Future<void> enterDigestField(String label, String value) async {
+      final field = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CTextField && widget.semanticLabel == label,
+        ),
+        matching: find.byType(EditableText),
+      );
+      expect(field, findsOneWidget);
+      await tester.enterText(field, value);
+    }
+
+    await enterDigestField('Username', 'user-2');
+    await enterDigestField('Password', 'pass-2');
+    await enterDigestField('Realm', 'realm-2');
+    await enterDigestField('Nonce', 'nonce-2');
+    await enterDigestField('Qop', 'auth');
+    await enterDigestField('Nonce count', '00000002');
+    await enterDigestField('Client nonce', 'client-2');
+    await enterDigestField('Opaque', 'opaque-2');
+
+    expect(usernames, ['user-2']);
+    expect(passwords, ['pass-2']);
+    expect(realms, ['realm-2']);
+    expect(nonces, ['nonce-2']);
+    expect(qops, ['auth']);
+    expect(nonceCounts, ['00000002']);
+    expect(clientNonces, ['client-2']);
+    expect(opaques, ['opaque-2']);
+
+    await tester.tap(find.text('MD5'));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(menu.props.items.whereType<CMenuItem>().map((item) => item.label), [
+      'MD5',
+      'MD5-sess',
+      'SHA-256',
+      'SHA-256-sess',
+      'SHA-512-256',
+      'SHA-512-256-sess',
+    ]);
+    expect(
+      menu.props.items.whereType<CMenuItem>(),
+      everyElement((item) => item.icon == null),
+    );
+
+    await tester.tap(find.text('SHA-256-sess').last);
+    await tester.pumpAndSettle();
+
+    expect(algorithms, [WorkspaceDigestAlgorithm.sha256Sess]);
   });
 }
