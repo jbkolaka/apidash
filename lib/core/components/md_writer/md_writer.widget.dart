@@ -156,7 +156,6 @@ class _CMdWriterState extends State<CMdWriter> {
         children: [
           if (!compact) _buildHeader(tokens),
           CMdWriterToolbar(
-            compact: compact,
             viewMode: _viewMode,
             onViewModeChanged: _setViewMode,
             onHeading: () => _prefixLines('# '),
@@ -179,7 +178,7 @@ class _CMdWriterState extends State<CMdWriter> {
       return CMdWriterPreview(data: _controller.text, compact: compact);
     }
 
-    return _buildEditor(tokens, compact);
+    return _buildEditor(tokens);
   }
 
   Widget _buildHeader(AppThemeTokens tokens) {
@@ -221,64 +220,40 @@ class _CMdWriterState extends State<CMdWriter> {
     );
   }
 
-  Widget _buildEditor(AppThemeTokens tokens, bool compact) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: compact ? 32 : 40,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.v16px1remSpacing05,
-          ),
-          decoration: BoxDecoration(
-            color: tokens.layer02,
-            border: Border(bottom: BorderSide(color: tokens.borderSubtle01)),
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: CText(
-              data: 'Source',
-              style: TypeScale.label01.copyWith(color: tokens.textSecondary),
-            ),
-          ),
+  Widget _buildEditor(AppThemeTokens tokens) {
+    return TextField(
+      controller: _controller,
+      focusNode: _focusNode,
+      expands: true,
+      maxLines: null,
+      minLines: null,
+      keyboardType: TextInputType.multiline,
+      textCapitalization: TextCapitalization.sentences,
+      textAlignVertical: TextAlignVertical.top,
+      cursorColor: tokens.focus,
+      style: TypeScale.bodyCompact01.copyWith(color: tokens.textPrimary),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: tokens.field01,
+        hintText: 'Write Markdown…',
+        hintStyle: TypeScale.bodyCompact01.copyWith(
+          color: tokens.textPlaceholder,
         ),
-        Expanded(
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            expands: true,
-            maxLines: null,
-            minLines: null,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            textAlignVertical: TextAlignVertical.top,
-            cursorColor: tokens.focus,
-            style: TypeScale.bodyCompact01.copyWith(color: tokens.textPrimary),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: tokens.field01,
-              hintText: 'Write Markdown…',
-              hintStyle: TypeScale.bodyCompact01.copyWith(
-                color: tokens.textPlaceholder,
-              ),
-              contentPadding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(color: tokens.borderSubtle01),
-                borderRadius: BorderRadius.zero,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: tokens.borderSubtle01),
-                borderRadius: BorderRadius.zero,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: tokens.focus),
-                borderRadius: BorderRadius.zero,
-              ),
-            ),
-            onChanged: (_) => _emit(),
-          ),
+        contentPadding: const EdgeInsets.all(Spacing.v16px1remSpacing05),
+        border: OutlineInputBorder(
+          borderSide: BorderSide(color: tokens.borderSubtle01),
+          borderRadius: BorderRadius.zero,
         ),
-      ],
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: tokens.borderSubtle01),
+          borderRadius: BorderRadius.zero,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: tokens.focus),
+          borderRadius: BorderRadius.zero,
+        ),
+      ),
+      onChanged: (_) => _emit(),
     );
   }
 }
