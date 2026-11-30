@@ -41,5 +41,12 @@ void main() {
       find.text('This request does not use any authorization.'),
       findsOneWidget,
     );
+    expect(
+      find.ancestor(
+        of: find.text('No Auth').last,
+        matching: find.byType(Center),
+      ),
+      findsWidgets,
+    );
   });
 }
