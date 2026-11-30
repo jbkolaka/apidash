@@ -43,16 +43,28 @@ class CMdWriterToolbar extends StatelessWidget {
         horizontal: Spacing.v8px05remSpacing03,
         vertical: Spacing.v4px025remSpacing02,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ..._formatButtons(context),
-            const SizedBox(width: Spacing.v48px3remSpacing09),
-            _viewToggleButton(context),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final roomy = constraints.maxWidth >= 340;
+          final row = Row(
+            mainAxisSize: roomy ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              ..._formatButtons(context),
+              if (roomy)
+                const Spacer()
+              else
+                const SizedBox(width: Spacing.v48px3remSpacing09),
+              _viewToggleButton(context),
+            ],
+          );
+
+          return roomy
+              ? row
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: row,
+                );
+        },
       ),
     );
   }
