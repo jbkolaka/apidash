@@ -36,6 +36,15 @@ extension WorkspaceAuthTypeX on WorkspaceAuthType {
   };
 }
 
+enum WorkspaceApiKeyAddTo { header, queryParam }
+
+extension WorkspaceApiKeyAddToX on WorkspaceApiKeyAddTo {
+  String get label => switch (this) {
+    WorkspaceApiKeyAddTo.header => 'Header',
+    WorkspaceApiKeyAddTo.queryParam => 'Query Param',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -72,6 +81,9 @@ class WorkspaceRequest {
     this.bearerToken = '',
     this.basicUsername = '',
     this.basicPassword = '',
+    this.apiKeyName = '',
+    this.apiKeyValue = '',
+    this.apiKeyAddTo = WorkspaceApiKeyAddTo.header,
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -86,6 +98,9 @@ class WorkspaceRequest {
   final String bearerToken;
   final String basicUsername;
   final String basicPassword;
+  final String apiKeyName;
+  final String apiKeyValue;
+  final WorkspaceApiKeyAddTo apiKeyAddTo;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -100,6 +115,9 @@ class WorkspaceRequest {
     String? bearerToken,
     String? basicUsername,
     String? basicPassword,
+    String? apiKeyName,
+    String? apiKeyValue,
+    WorkspaceApiKeyAddTo? apiKeyAddTo,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -114,6 +132,9 @@ class WorkspaceRequest {
       bearerToken: bearerToken ?? this.bearerToken,
       basicUsername: basicUsername ?? this.basicUsername,
       basicPassword: basicPassword ?? this.basicPassword,
+      apiKeyName: apiKeyName ?? this.apiKeyName,
+      apiKeyValue: apiKeyValue ?? this.apiKeyValue,
+      apiKeyAddTo: apiKeyAddTo ?? this.apiKeyAddTo,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
