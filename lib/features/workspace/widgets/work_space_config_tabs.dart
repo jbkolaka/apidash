@@ -459,34 +459,17 @@ class _AuthTabState extends State<_AuthTab> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _sectionLabel('Standard Types', tokens),
               for (final type in _standardTypes) _authItem(type, tokens),
-              const SizedBox(height: Spacing.v4px025remSpacing02),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
               Divider(height: 1, color: tokens.borderSubtle01),
-              _sectionLabel('Specific/Vendor Types', tokens),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
               for (final type in _vendorTypes) _authItem(type, tokens),
-              const SizedBox(height: Spacing.v4px025remSpacing02),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
               Divider(height: 1, color: tokens.borderSubtle01),
-              _sectionLabel('Other', tokens),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
               _authItem(WorkspaceAuthType.none, tokens),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String label, AppThemeTokens tokens) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: Spacing.v8px05remSpacing03,
-        bottom: Spacing.v4px025remSpacing02,
-      ),
-      child: Text(
-        label,
-        style: TypeScale.label01.copyWith(
-          color: tokens.textSecondary,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
