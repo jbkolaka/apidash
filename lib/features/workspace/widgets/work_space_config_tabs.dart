@@ -394,6 +394,34 @@ class _AuthTabState extends State<_AuthTab> {
                     thickness: 1,
                     color: tokens.borderSubtle01,
                   ),
+                  if (widget.authType == WorkspaceAuthType.none)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'No Auth',
+                              style: TypeScale.heading03.copyWith(
+                                color: tokens.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.v8px05remSpacing03),
+                            Text(
+                              'This request does not use any authorization.',
+                              style: TypeScale.bodyCompact01.copyWith(
+                                color: tokens.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    const Expanded(child: SizedBox.shrink()),
                 ],
               ),
             ),
