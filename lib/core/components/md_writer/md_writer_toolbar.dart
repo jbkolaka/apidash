@@ -17,7 +17,6 @@ class CMdWriterToolbar extends StatelessWidget {
     required this.onCode,
     required this.viewMode,
     required this.onViewModeChanged,
-    this.compact = false,
   });
 
   final VoidCallback onHeading;
@@ -30,7 +29,6 @@ class CMdWriterToolbar extends StatelessWidget {
   final VoidCallback onCode;
   final CMdWriterViewMode viewMode;
   final ValueChanged<CMdWriterViewMode> onViewModeChanged;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -45,25 +43,21 @@ class CMdWriterToolbar extends StatelessWidget {
         horizontal: Spacing.v8px05remSpacing03,
         vertical: Spacing.v4px025remSpacing02,
       ),
-      child: compact
-          ? SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: _buttons(context),
-              ),
-            )
-          : Wrap(
-              spacing: Spacing.v4px025remSpacing02,
-              runSpacing: Spacing.v4px025remSpacing02,
-              children: _buttons(context),
-            ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ..._formatButtons(context),
+            const SizedBox(width: Spacing.v48px3remSpacing09),
+            _viewToggleButton(context),
+          ],
+        ),
+      ),
     );
   }
 
-  List<Widget> _buttons(BuildContext context) {
-    final tokens = context.tokens;
-
+  List<Widget> _formatButtons(BuildContext context) {
     return [
       _button(context, 'Heading', CIcons.textCreation, onHeading),
       _button(context, 'Bold', CIcons.textBold, onBold),
@@ -73,36 +67,28 @@ class CMdWriterToolbar extends StatelessWidget {
       _button(context, 'Numbered list', CIcons.listNumbered, onNumberedList),
       _button(context, 'Quote', CIcons.quotes, onQuote),
       _button(context, 'Code block', CIcons.code, onCode),
-      Container(width: 1, height: 16, color: tokens.borderSubtle01),
-      _modeButton(context, 'Editor', CIcons.edit, CMdWriterViewMode.editor),
-      _modeButton(context, 'Preview', CIcons.view, CMdWriterViewMode.preview),
     ];
   }
 
-  Widget _modeButton(
-    BuildContext context,
-    String tooltip,
-    IconData icon,
-    CMdWriterViewMode mode,
-  ) {
+  Widget _viewToggleButton(BuildContext context) {
     final tokens = context.tokens;
-    final active = viewMode == mode;
+    final inEditor = viewMode == CMdWriterViewMode.editor;
+    final icon = inEditor ? CIcons.view : CIcons.edit;
+    final tooltip = inEditor ? 'Preview' : 'Editor';
+    final nextMode = inEditor
+        ? CMdWriterViewMode.preview
+        : CMdWriterViewMode.editor;
 
     return Tooltip(
       message: tooltip,
       child: Semantics(
         button: true,
-        selected: active,
         label: tooltip,
         child: CButton.icon(
-          kind: active ? CButtonKind.tertiary : CButtonKind.ghost,
+          kind: CButtonKind.ghost,
           size: CButtonSize.sm,
-          onTap: () => onViewModeChanged(mode),
-          icon: Icon(
-            icon,
-            size: 16,
-            color: active ? tokens.iconPrimary : tokens.iconSecondary,
-          ),
+          onTap: () => onViewModeChanged(nextMode),
+          icon: Icon(icon, size: 16, color: tokens.iconPrimary),
         ),
       ),
     );
