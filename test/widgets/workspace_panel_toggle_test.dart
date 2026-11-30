@@ -2,6 +2,7 @@ import 'package:apidash/core/carbon.dart';
 import 'package:apidash/features/workspace/screen/work_space.dart';
 import 'package:apidash/features/workspace/widgets/work_space_ai_shell.dart';
 import 'package:apidash/features/workspace/widgets/work_space_collections_panel.dart';
+import 'package:apidash/features/workspace/widgets/work_space_config_tabs.dart';
 import 'package:apidash/features/workspace/widgets/work_space_response_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,22 +66,10 @@ void main() {
       const ProviderScope(child: MaterialApp(home: WorkSpace())),
     );
 
-    expect(find.byType(WorkSpaceResponseViewer), findsOneWidget);
-
-    final hideTooltip = find.byTooltip('Hide response panel');
-    expect(hideTooltip, findsOneWidget);
-    expect(
-      find.descendant(
-        of: hideTooltip,
-        matching: find.byIcon(CIcons.openPanelFilledBottom),
-      ),
-      findsOneWidget,
-    );
-
-    await tester.tap(hideTooltip);
-    await tester.pump();
-
     expect(find.byType(WorkSpaceResponseViewer), findsNothing);
+    final configHeight = tester
+        .getRect(find.byType(WorkSpaceConfigTabs))
+        .height;
 
     final showTooltip = find.byTooltip('Show response panel');
     expect(showTooltip, findsOneWidget);
@@ -96,6 +85,29 @@ void main() {
     await tester.pump();
 
     expect(find.byType(WorkSpaceResponseViewer), findsOneWidget);
+    expect(
+      tester.getRect(find.byType(WorkSpaceConfigTabs)).height,
+      closeTo(configHeight, 0),
+    );
+
+    final hideTooltip = find.byTooltip('Hide response panel');
+    expect(hideTooltip, findsOneWidget);
+    expect(
+      find.descendant(
+        of: hideTooltip,
+        matching: find.byIcon(CIcons.openPanelFilledBottom),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(hideTooltip);
+    await tester.pump();
+
+    expect(find.byType(WorkSpaceResponseViewer), findsNothing);
+    expect(
+      tester.getRect(find.byType(WorkSpaceConfigTabs)).height,
+      closeTo(configHeight, 0),
+    );
   });
 
   testWidgets('AI agent icon toggles the right shell', (tester) async {
