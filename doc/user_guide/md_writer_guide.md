@@ -4,11 +4,11 @@ The Carbon MD Writer is a reusable component set plus a standalone demo target f
 
 ## In the workspace
 
-Open any request in the workspace and select the **Docs** tab. The editor opens at the top with the request name, method, and URL. The tab uses a compact single-row toolbar so it fits beside the other request configuration panels.
+Open any request in the workspace and select the **Docs** tab. The rendered Markdown preview opens first, seeded from the request name, method, and URL. Tap the pencil to edit it. The tab uses a compact single-row toolbar so it fits beside the other request configuration panels.
 
 ## View modes
 
-One toggle button sits at the right end of the formatting toolbar, on the same row as the other icons. The writer opens in editor view: the button shows an eye to switch to preview, then changes to a pencil to return to editing. The editor and preview panes have no separate section headers.
+One toggle button sits at the right end of the toolbar row. The writer opens in preview view, where the formatting icons are hidden and the button shows a pencil. Tap it to enter editor view: the formatting icons appear and the button changes to an eye. The editor and preview panes have no separate section headers.
 
 ## Run the standalone demo
 
@@ -16,12 +16,12 @@ One toggle button sits at the right end of the formatting toolbar, on the same r
 flutter run -t lib/md_writer_main.dart
 ```
 
-The app opens on `CMdWriterPage` in editor view; use the eye button in the toolbar to switch to the rendered preview.
+The app opens on `CMdWriterPage` in preview view; use the pencil button in the toolbar to switch to the editor.
 
 ## Components
 
 - `CMdWriter` owns the source text, selection, view mode, and formatting actions.
-- `CMdWriterToolbar` exposes Carbon icon-only formatting buttons plus one pencil/eye view toggle at the right end of the same row.
+- `CMdWriterToolbar` exposes one pencil/eye view toggle at the right end of the row and shows the Carbon formatting buttons only in editor view.
 - `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`.
 
 All colors come from `context.tokens`, and layout uses the shared `Spacing` values from `lib/core`.
