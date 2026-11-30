@@ -287,7 +287,7 @@ Hive boxes:
 - Most Carbon icons come from `CIcons`; icons newer than the bundled font (for example Carbon `<AiAgent />`) are SVG-backed widgets under `lib/core/components/icon/` and must still take colors from `AppThemeTokens`.
 - The active app root starts directly on `WorkSpace`; the former `lib/features/home` landing page is removed, and legacy dashboard landing widgets live under `lib/screens/home_page/widgets/`.
 - The workspace bottom status bar toggles the left collections panel, bottom response pane, and right AI shell. The AI shell is a static Zed-style dock preview with a `CResizeHandle` and maximize/close layout actions; keep it in the workspace row rather than as an overlay, and do not read Hive-backed providers or run AI actions from it in the new app root.
-- The workspace `Docs` tab embeds `CMdWriter` in compact mode for per-request Markdown documentation. Request name, method, and URL seed the top-aligned editor; the component has no persistence callback yet. The header pencil/eye buttons switch between editor-only and preview-only views, and tapping the active button restores the split view.
+- The workspace `Docs` tab embeds `CMdWriter` in compact mode for per-request Markdown documentation. Request name, method, and URL seed the top-aligned editor; the component has no persistence callback yet. The writer opens in editor view, and the pencil/eye buttons at the end of the formatting toolbar switch between editor and preview.
 - Desktop uses `Dashboard` with a navigation rail and `IndexedStack`.
 - Mobile uses `MobileDashboard`, `PageBranch`, bottom navigation, and mobile-specific request/response pages.
 - `HomePage` switches between `DashboardSplitView` and mobile `RequestResponsePage` using `context.isMediumWindow`.
