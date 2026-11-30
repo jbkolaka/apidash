@@ -160,8 +160,24 @@ void main() {
       ),
     );
 
+    expect(find.byType(CTextField), findsOneWidget);
     expect(find.text('Token'), findsOneWidget);
     expect(find.text('token-123'), findsOneWidget);
+    expect(find.text('Username'), findsNothing);
+    expect(find.text('Password'), findsNothing);
+
+    final labelRect = tester.getRect(find.text('Token').first);
+    final fieldRect = tester.getRect(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CTextField && widget.semanticLabel == 'Token',
+        ),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(labelRect.right, lessThan(fieldRect.left));
+    expect((labelRect.center.dy - fieldRect.center.dy).abs(), lessThan(8));
+    expect(fieldRect.width, lessThanOrEqualTo(Breakpoint.asideLeftMinWidth));
   });
 
   testWidgets('workspace header uses breadcrumbs and window controls', (
