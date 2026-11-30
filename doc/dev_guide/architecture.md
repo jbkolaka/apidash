@@ -157,6 +157,7 @@ The core HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) 
 - The workspace bottom status bar toggles a right-docked `WorkSpaceAiShell` beside the workbench rather than opening the floating Dashbot overlay. Its width is held in `WorkSpace` state, clamped by a horizontal `CResizeHandle`, and its maximize state hides the collections and workbench panes. The shell is currently a static Zed-style layout preview built from Carbon toolbar/composer components; it does not run AI actions or initialize Hive-backed providers from the new app root.
 - `WorkSpaceCollectionsPanel` (`lib/features/workspace/widgets/work_space_collections_panel.dart`) owns filter, star, and view-selection state. Its header, menu definitions, row actions, method tag, and collection/services trees are split into focused widgets under `lib/features/workspace/widgets/work_space_collections/`.
 - The workspace auth tab opens `CMenu` for type selection. The menu groups standard types, vendor types, and none with `CMenuDivider`s only; it does not render "Standard Types" or "Specific/Vendor Types" section labels.
+- `WorkSpaceUrlBar` opens `CMenu` for the HTTP method list. The field-style trigger keeps its open state; the selected method uses a Carbon checkmark and the existing `workspaceMethodColor` token mapping.
 
 ## Persistent Storage (Hive)
 
