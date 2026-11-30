@@ -26,6 +26,10 @@ void main() {
 
     expect(find.byType(CMenu), findsOneWidget);
     final menu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(
+      menu.props.items.whereType<CMenuItem>(),
+      everyElement((item) => item.icon == null),
+    );
     expect(menu.props.items.whereType<CMenuDivider>().length, 2);
     expect(find.text('Standard Types'), findsNothing);
     expect(find.text('Specific/Vendor Types'), findsNothing);
@@ -202,6 +206,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CMenu), findsOneWidget);
+    final addToMenu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(
+      addToMenu.props.items.whereType<CMenuItem>(),
+      everyElement((item) => item.icon == null),
+    );
     expect(find.text('Header'), findsNWidgets(2));
     expect(find.text('Query Param'), findsOneWidget);
 
