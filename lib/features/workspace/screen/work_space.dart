@@ -174,6 +174,14 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onBasicPasswordChanged: (password) => _updateActiveRequest(
                     request.copyWith(basicPassword: password),
                   ),
+                  onApiKeyNameChanged: (name) =>
+                      _updateActiveRequest(request.copyWith(apiKeyName: name)),
+                  onApiKeyValueChanged: (value) => _updateActiveRequest(
+                    request.copyWith(apiKeyValue: value),
+                  ),
+                  onApiKeyAddToChanged: (location) => _updateActiveRequest(
+                    request.copyWith(apiKeyAddTo: location),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
