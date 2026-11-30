@@ -4,11 +4,11 @@ The Carbon MD Writer is a reusable component set plus a standalone demo target f
 
 ## In the workspace
 
-Open any request in the workspace and select the **Docs** tab. The editor starts at the top with the request name, method, and URL, and the rendered preview updates as you type. The tab uses a compact single-row toolbar so it fits beside the other request configuration panels.
+Open any request in the workspace and select the **Docs** tab. The editor opens at the top with the request name, method, and URL. The tab uses a compact single-row toolbar so it fits beside the other request configuration panels.
 
 ## View modes
 
-The pencil button switches to the editor, and the eye button switches to the Markdown preview. By default both panes are visible in split view; tap the active button again to return to split view.
+The pencil and eye buttons sit at the end of the formatting toolbar, next to the other icons. The writer opens in editor view; tap the eye to preview the rendered Markdown, then tap the pencil to return to editing.
 
 ## Run the standalone demo
 
@@ -16,12 +16,12 @@ The pencil button switches to the editor, and the eye button switches to the Mar
 flutter run -t lib/md_writer_main.dart
 ```
 
-The app opens on `CMdWriterPage` with a source editor on one side and a rendered preview on the other. Narrow windows stack the two panes vertically.
+The app opens on `CMdWriterPage` in editor view; use the eye button in the toolbar to switch to the rendered preview.
 
 ## Components
 
-- `CMdWriter` owns the source text, selection, and formatting actions.
-- `CMdWriterToolbar` exposes Carbon icon-only buttons with tooltips.
+- `CMdWriter` owns the source text, selection, view mode, and formatting actions.
+- `CMdWriterToolbar` exposes Carbon icon-only formatting buttons plus the pencil/eye view toggles.
 - `CMdWriterPreview` renders Markdown with `flutter_markdown_plus`.
 
 All colors come from `context.tokens`, and layout uses the shared `Spacing` values from `lib/core`.
