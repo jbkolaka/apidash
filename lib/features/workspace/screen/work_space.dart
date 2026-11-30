@@ -168,6 +168,12 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onBearerTokenChanged: (token) => _updateActiveRequest(
                     request.copyWith(bearerToken: token),
                   ),
+                  onBasicUsernameChanged: (username) => _updateActiveRequest(
+                    request.copyWith(basicUsername: username),
+                  ),
+                  onBasicPasswordChanged: (password) => _updateActiveRequest(
+                    request.copyWith(basicPassword: password),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
