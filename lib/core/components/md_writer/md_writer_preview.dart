@@ -32,42 +32,16 @@ class CMdWriterPreview extends StatelessWidget {
       h6: TypeScale.heading01.copyWith(color: tokens.textHelper),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: compact ? 32 : 40,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.v16px1remSpacing05,
-          ),
-          decoration: BoxDecoration(
-            color: tokens.layer02,
-            border: Border(bottom: BorderSide(color: tokens.borderSubtle01)),
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: CText(
-              data: 'Preview',
-              style: TypeScale.label01.copyWith(color: tokens.textSecondary),
-            ),
-          ),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(
-              compact
-                  ? Spacing.v12px075remSpacing04
-                  : Spacing.v24px15remSpacing06,
-            ),
-            child: MarkdownBody(
-              data: data.trim().isEmpty ? '_Nothing to preview yet._' : data,
-              selectable: true,
-              styleSheet: styleSheet,
-              extensionSet: md.ExtensionSet.gitHubFlavored,
-            ),
-          ),
-        ),
-      ],
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(
+        compact ? Spacing.v12px075remSpacing04 : Spacing.v24px15remSpacing06,
+      ),
+      child: MarkdownBody(
+        data: data.trim().isEmpty ? '_Nothing to preview yet._' : data,
+        selectable: true,
+        styleSheet: styleSheet,
+        extensionSet: md.ExtensionSet.gitHubFlavored,
+      ),
     );
   }
 }
