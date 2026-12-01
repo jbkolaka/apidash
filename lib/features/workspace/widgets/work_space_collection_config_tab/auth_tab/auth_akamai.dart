@@ -85,5 +85,56 @@ extension AuthAkamai on _AuthTabState {
     );
   }
 
-
+  Widget _buildAkamaiEdgegridForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'akamai-access-token',
+                label: 'Access Token',
+                value: widget.akamaiAccessToken,
+                onChanged: widget.onAkamaiAccessTokenChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'akamai-client-token',
+                label: 'Client Token',
+                value: widget.akamaiClientToken,
+                onChanged: widget.onAkamaiClientTokenChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'akamai-client-secret',
+                label: 'Client Secret',
+                value: widget.akamaiClientSecret,
+                obscureText: true,
+                onChanged: widget.onAkamaiClientSecretChanged,
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _akamaiAdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
