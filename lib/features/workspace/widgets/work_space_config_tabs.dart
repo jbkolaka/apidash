@@ -94,6 +94,12 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onAsapSubjectChanged,
     required this.onAsapAdditionalClaimsChanged,
     required this.onAsapExpiryChanged,
+    required this.onJwtAlgorithmChanged,
+    required this.onJwtSecretChanged,
+    required this.onJwtSecretBase64EncodedChanged,
+    required this.onJwtPayloadChanged,
+    required this.onJwtRequestHeaderPrefixChanged,
+    required this.onJwtHeadersChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -185,6 +191,12 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onAsapSubjectChanged;
   final ValueChanged<String> onAsapAdditionalClaimsChanged;
   final ValueChanged<String> onAsapExpiryChanged;
+  final ValueChanged<WorkspaceJwtAlgorithm> onJwtAlgorithmChanged;
+  final ValueChanged<String> onJwtSecretChanged;
+  final ValueChanged<bool> onJwtSecretBase64EncodedChanged;
+  final ValueChanged<String> onJwtPayloadChanged;
+  final ValueChanged<String> onJwtRequestHeaderPrefixChanged;
+  final ValueChanged<String> onJwtHeadersChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -325,6 +337,12 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 asapSubject: request.asapSubject,
                 asapAdditionalClaims: request.asapAdditionalClaims,
                 asapExpiry: request.asapExpiry,
+                jwtAlgorithm: request.jwtAlgorithm,
+                jwtSecret: request.jwtSecret,
+                jwtSecretBase64Encoded: request.jwtSecretBase64Encoded,
+                jwtPayload: request.jwtPayload,
+                jwtRequestHeaderPrefix: request.jwtRequestHeaderPrefix,
+                jwtHeaders: request.jwtHeaders,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -419,6 +437,14 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onAsapAdditionalClaimsChanged:
                     widget.onAsapAdditionalClaimsChanged,
                 onAsapExpiryChanged: widget.onAsapExpiryChanged,
+                onJwtAlgorithmChanged: widget.onJwtAlgorithmChanged,
+                onJwtSecretChanged: widget.onJwtSecretChanged,
+                onJwtSecretBase64EncodedChanged:
+                    widget.onJwtSecretBase64EncodedChanged,
+                onJwtPayloadChanged: widget.onJwtPayloadChanged,
+                onJwtRequestHeaderPrefixChanged:
+                    widget.onJwtRequestHeaderPrefixChanged,
+                onJwtHeadersChanged: widget.onJwtHeadersChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -658,6 +684,12 @@ class _AuthTab extends StatefulWidget {
     required this.asapSubject,
     required this.asapAdditionalClaims,
     required this.asapExpiry,
+    required this.jwtAlgorithm,
+    required this.jwtSecret,
+    required this.jwtSecretBase64Encoded,
+    required this.jwtPayload,
+    required this.jwtRequestHeaderPrefix,
+    required this.jwtHeaders,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -739,6 +771,12 @@ class _AuthTab extends StatefulWidget {
     required this.onAsapSubjectChanged,
     required this.onAsapAdditionalClaimsChanged,
     required this.onAsapExpiryChanged,
+    required this.onJwtAlgorithmChanged,
+    required this.onJwtSecretChanged,
+    required this.onJwtSecretBase64EncodedChanged,
+    required this.onJwtPayloadChanged,
+    required this.onJwtRequestHeaderPrefixChanged,
+    required this.onJwtHeadersChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -822,6 +860,12 @@ class _AuthTab extends StatefulWidget {
   final String asapSubject;
   final String asapAdditionalClaims;
   final String asapExpiry;
+  final WorkspaceJwtAlgorithm jwtAlgorithm;
+  final String jwtSecret;
+  final bool jwtSecretBase64Encoded;
+  final String jwtPayload;
+  final String jwtRequestHeaderPrefix;
+  final String jwtHeaders;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -906,6 +950,12 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onAsapSubjectChanged;
   final ValueChanged<String> onAsapAdditionalClaimsChanged;
   final ValueChanged<String> onAsapExpiryChanged;
+  final ValueChanged<WorkspaceJwtAlgorithm> onJwtAlgorithmChanged;
+  final ValueChanged<String> onJwtSecretChanged;
+  final ValueChanged<bool> onJwtSecretBase64EncodedChanged;
+  final ValueChanged<String> onJwtPayloadChanged;
+  final ValueChanged<String> onJwtRequestHeaderPrefixChanged;
+  final ValueChanged<String> onJwtHeadersChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -942,6 +992,7 @@ class _AuthTabState extends State<_AuthTab> {
   bool _isOauth1SignatureMethodMenuOpen = false;
   bool _isAwsSignatureSourceMenuOpen = false;
   bool _isAsapAlgorithmMenuOpen = false;
+  bool _isJwtAlgorithmMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -1872,6 +1923,128 @@ class _AuthTabState extends State<_AuthTab> {
                                     CAccordionItem(
                                       title: 'Optional',
                                       content: _asapOptionalContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.jwtBearer)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Builder(
+                                builder: (context) => _oauth2DropdownRow(
+                                  tokens: tokens,
+                                  label: 'Algorithm',
+                                  value: widget.jwtAlgorithm.label,
+                                  isOpen: _isJwtAlgorithmMenuOpen,
+                                  onTap: () => _openJwtAlgorithmMenu(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'jwt-secret',
+                                label: 'Secret',
+                                value: widget.jwtSecret,
+                                onChanged: widget.onJwtSecretChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CCheckbox(
+                                  value: widget.jwtSecretBase64Encoded,
+                                  label: 'Secret Base64 encoded',
+                                  onChange:
+                                      widget.onJwtSecretBase64EncodedChanged,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              Text(
+                                'Payload',
+                                style: TypeScale.label01.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              Container(
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: tokens.field01,
+                                  border: Border.all(
+                                    color: tokens.borderSubtle01,
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: TextEditingController(
+                                          text: widget.jwtPayload,
+                                        ),
+                                        maxLines: 5,
+                                        onChanged: widget.onJwtPayloadChanged,
+                                        style: TypeScale.bodyCompact01.copyWith(
+                                          color: tokens.textPrimary,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText: '{}',
+                                          hintStyle: TypeScale.bodyCompact01
+                                              .copyWith(
+                                                color: tokens.textPlaceholder,
+                                              ),
+                                          border: InputBorder.none,
+                                          contentPadding: const EdgeInsets.all(
+                                            Spacing.v8px05remSpacing03,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(
+                                        Spacing.v8px05remSpacing03,
+                                      ),
+                                      child: Text(
+                                        '{}',
+                                        style: TypeScale.bodyCompact01.copyWith(
+                                          color: tokens.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _jwtAdvancedContent(tokens),
                                     ),
                                   ],
                                 ),
@@ -3319,6 +3492,110 @@ class _AuthTabState extends State<_AuthTab> {
       );
     } finally {
       if (mounted) setState(() => _isAsapAlgorithmMenuOpen = false);
+    }
+  }
+
+  Widget _jwtAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Postman auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'jwt-request-header-prefix',
+          label: 'Request header prefix',
+          value: widget.jwtRequestHeaderPrefix,
+          onChanged: widget.onJwtRequestHeaderPrefixChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        Text(
+          'JWT headers',
+          style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v8px05remSpacing03),
+        Container(
+          height: 96,
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(color: tokens.borderSubtle01),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: TextEditingController(text: widget.jwtHeaders),
+                  maxLines: 4,
+                  onChanged: widget.onJwtHeadersChanged,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '{}',
+                    hintStyle: TypeScale.bodyCompact01.copyWith(
+                      color: tokens.textPlaceholder,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.all(
+                      Spacing.v8px05remSpacing03,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(Spacing.v8px05remSpacing03),
+                child: Text(
+                  '{}',
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.v8px05remSpacing03),
+        Text(
+          'Headers specific to the algorithm are added automatically.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openJwtAlgorithmMenu(BuildContext context) async {
+    if (_isJwtAlgorithmMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isJwtAlgorithmMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceJwtAlgorithm>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final algorithm in WorkspaceJwtAlgorithm.values)
+              CMenuItem(label: algorithm.label, value: algorithm),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceJwtAlgorithm) {
+              widget.onJwtAlgorithmChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isJwtAlgorithmMenuOpen = false);
     }
   }
 
