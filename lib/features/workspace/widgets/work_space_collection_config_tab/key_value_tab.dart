@@ -45,17 +45,86 @@ class _KeyValueTab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.v8px05remSpacing03),
-          Expanded(
-            child: ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (context, index) =>
-                  Divider(height: 1, color: tokens.borderSubtle00),
-              itemBuilder: (context, index) => _KeyValueRow(
-                key: ValueKey('$index-${items[index].key}'),
-                item: items[index],
-                onChanged: (item) => onChanged(index, item),
-                onRemove: () => onRemove(index),
-              ),
+          CDataTable(
+            props: CDataTableProps(
+              columns: [
+                CDataTableColumn(
+                  key: 'enabled',
+                  label: '',
+                  sortable: false,
+                  width: 44,
+                  cellBuilder: (context, value, rowIndex) => CCheckbox(
+                    value: items[rowIndex].enabled,
+                    onChange: (checked) => onChanged(
+                      rowIndex,
+                      items[rowIndex].copyWith(enabled: checked),
+                    ),
+                  ),
+                ),
+                CDataTableColumn(
+                  key: 'key',
+                  label: 'Key',
+                  sortable: false,
+                  width: 180,
+                  cellBuilder: (context, value, rowIndex) =>
+                      _ControlledTextField(
+                    key: ValueKey(
+                      'kv-key-$rowIndex-${items[rowIndex].key}',
+                    ),
+                    initialValue: items[rowIndex].key,
+                    semanticLabel: 'Key',
+                    hint: 'Key',
+                    onChanged: (updated) => onChanged(
+                      rowIndex,
+                      items[rowIndex].copyWith(key: updated),
+                    ),
+                  ),
+                ),
+                CDataTableColumn(
+                  key: 'value',
+                  label: 'Value',
+                  sortable: false,
+                  width: 180,
+                  cellBuilder: (context, value, rowIndex) =>
+                      _ControlledTextField(
+                    key: ValueKey(
+                      'kv-value-$rowIndex-${items[rowIndex].value}',
+                    ),
+                    initialValue: items[rowIndex].value,
+                    semanticLabel: 'Value',
+                    hint: 'Value',
+                    onChanged: (updated) => onChanged(
+                      rowIndex,
+                      items[rowIndex].copyWith(value: updated),
+                    ),
+                  ),
+                ),
+                CDataTableColumn(
+                  key: 'remove',
+                  label: '',
+                  sortable: false,
+                  width: 44,
+                  cellBuilder: (context, value, rowIndex) => InkWell(
+                    onTap: () => onRemove(rowIndex),
+                    child: Icon(
+                      CIcons.close,
+                      size: 14,
+                      color: tokens.iconSecondary,
+                    ),
+                  ),
+                ),
+              ],
+              rows: [
+                for (var index = 0; index < items.length; index++)
+                  <String, Object?>{
+                    'enabled': items[index].enabled,
+                    'key': items[index].key,
+                    'value': items[index].value,
+                    'index': index,
+                  },
+              ],
+              emptyMessage: 'No data available',
+              rowHeight: 44,
             ),
           ),
         ],
@@ -63,4 +132,3 @@ class _KeyValueTab extends StatelessWidget {
     );
   }
 }
-
