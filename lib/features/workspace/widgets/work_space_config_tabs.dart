@@ -2152,22 +2152,18 @@ class _AuthTabState extends State<_AuthTab> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 88,
+        Expanded(
+          flex: 1,
           child: Text(
             'Add to',
             style: TypeScale.label01.copyWith(color: tokens.textSecondary),
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoint.asideLeftMinWidth,
-            ),
-            child: Builder(
-              builder: (context) => _buildApiKeyAddToTrigger(context, tokens),
-            ),
+        Expanded(
+          flex: 3,
+          child: Builder(
+            builder: (context) => _buildApiKeyAddToTrigger(context, tokens),
           ),
         ),
       ],
@@ -2316,23 +2312,18 @@ class _AuthTabState extends State<_AuthTab> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 88,
+        Expanded(
+          flex: 1,
           child: Text(
             'Algorithm',
             style: TypeScale.label01.copyWith(color: tokens.textSecondary),
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoint.asideLeftMinWidth,
-            ),
-            child: Builder(
-              builder: (context) =>
-                  _buildDigestAlgorithmTrigger(context, tokens),
-            ),
+        Expanded(
+          flex: 3,
+          child: Builder(
+            builder: (context) => _buildDigestAlgorithmTrigger(context, tokens),
           ),
         ),
       ],
@@ -2470,22 +2461,18 @@ class _AuthTabState extends State<_AuthTab> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 88,
+        Expanded(
+          flex: 1,
           child: Text(
             'Algorithm',
             style: TypeScale.label01.copyWith(color: tokens.textSecondary),
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoint.asideLeftMinWidth,
-            ),
-            child: Builder(
-              builder: (context) => _buildHawkAlgorithmTrigger(context, tokens),
-            ),
+        Expanded(
+          flex: 3,
+          child: Builder(
+            builder: (context) => _buildHawkAlgorithmTrigger(context, tokens),
           ),
         ),
       ],
@@ -2597,57 +2584,53 @@ class _AuthTabState extends State<_AuthTab> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 88,
+        Expanded(
+          flex: 1,
           child: Text(
             label,
             style: TypeScale.label01.copyWith(color: tokens.textSecondary),
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoint.asideLeftMinWidth,
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                hoverColor: tokens.layerHover01,
-                child: Container(
-                  width: double.infinity,
-                  height: Spacing.v40px25remSpacing08,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Spacing.v16px1remSpacing05,
+        Expanded(
+          flex: 3,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              hoverColor: tokens.layerHover01,
+              child: Container(
+                width: double.infinity,
+                height: Spacing.v40px25remSpacing08,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.v16px1remSpacing05,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.field01,
+                  border: Border.all(
+                    color: isOpen
+                        ? tokens.borderInteractive
+                        : tokens.borderSubtle01,
                   ),
-                  decoration: BoxDecoration(
-                    color: tokens.field01,
-                    border: Border.all(
-                      color: isOpen
-                          ? tokens.borderInteractive
-                          : tokens.borderSubtle01,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          value,
-                          overflow: TextOverflow.ellipsis,
-                          style: TypeScale.bodyCompact01.copyWith(
-                            color: tokens.textPrimary,
-                          ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        value,
+                        overflow: TextOverflow.ellipsis,
+                        style: TypeScale.bodyCompact01.copyWith(
+                          color: tokens.textPrimary,
                         ),
                       ),
-                      const SizedBox(width: Spacing.v8px05remSpacing03),
-                      Icon(
-                        CIcons.chevronDown,
-                        size: 16,
-                        color: tokens.iconSecondary,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: Spacing.v8px05remSpacing03),
+                    Icon(
+                      CIcons.chevronDown,
+                      size: 16,
+                      color: tokens.iconSecondary,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -3247,41 +3230,37 @@ class _AuthTabState extends State<_AuthTab> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 88,
+            Expanded(
+              flex: 1,
               child: Text(
                 'Max Body Size',
                 style: TypeScale.label01.copyWith(color: tokens.textSecondary),
               ),
             ),
             const SizedBox(width: Spacing.v8px05remSpacing03),
-            Flexible(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: Breakpoint.asideLeftMinWidth,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _ControlledTextField(
-                        key: ValueKey(
-                          'akamai-max-body-size-${widget.akamaiMaxBodySize}',
-                        ),
-                        initialValue: widget.akamaiMaxBodySize,
-                        semanticLabel: 'Max Body Size',
-                        hint: 'Max Body Size',
-                        onChanged: widget.onAkamaiMaxBodySizeChanged,
+            Expanded(
+              flex: 3,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _ControlledTextField(
+                      key: ValueKey(
+                        'akamai-max-body-size-${widget.akamaiMaxBodySize}',
                       ),
+                      initialValue: widget.akamaiMaxBodySize,
+                      semanticLabel: 'Max Body Size',
+                      hint: 'Max Body Size',
+                      onChanged: widget.onAkamaiMaxBodySizeChanged,
                     ),
-                    const SizedBox(width: Spacing.v8px05remSpacing03),
-                    Text(
-                      'bytes',
-                      style: TypeScale.bodyCompact01.copyWith(
-                        color: tokens.textSecondary,
-                      ),
+                  ),
+                  const SizedBox(width: Spacing.v8px05remSpacing03),
+                  Text(
+                    'bytes',
+                    style: TypeScale.bodyCompact01.copyWith(
+                      color: tokens.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -3611,27 +3590,23 @@ class _AuthTabState extends State<_AuthTab> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: 88,
+        Expanded(
+          flex: 1,
           child: Text(
             label,
             style: TypeScale.label01.copyWith(color: tokens.textSecondary),
           ),
         ),
         const SizedBox(width: Spacing.v8px05remSpacing03),
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: Breakpoint.asideLeftMinWidth,
-            ),
-            child: _ControlledTextField(
-              key: ValueKey('$keyPrefix-${label.toLowerCase()}-$value'),
-              initialValue: value,
-              semanticLabel: label,
-              hint: hint ?? label,
-              obscureText: obscureText,
-              onChanged: onChanged,
-            ),
+        Expanded(
+          flex: 3,
+          child: _ControlledTextField(
+            key: ValueKey('$keyPrefix-${label.toLowerCase()}-$value'),
+            initialValue: value,
+            semanticLabel: label,
+            hint: hint ?? label,
+            obscureText: obscureText,
+            onChanged: onChanged,
           ),
         ),
       ],
