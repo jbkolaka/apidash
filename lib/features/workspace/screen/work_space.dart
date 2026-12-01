@@ -290,6 +290,45 @@ class _WorkSpaceState extends State<WorkSpace> {
                       _updateActiveRequest(
                         request.copyWith(oauth2RefreshRequestParams: items),
                       ),
+                  onOauth1SignatureMethodChanged: (method) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth1SignatureMethod: method),
+                      ),
+                  onOauth1ConsumerKeyChanged: (key) => _updateActiveRequest(
+                    request.copyWith(oauth1ConsumerKey: key),
+                  ),
+                  onOauth1ConsumerSecretChanged: (secret) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth1ConsumerSecret: secret),
+                      ),
+                  onOauth1AccessTokenChanged: (token) => _updateActiveRequest(
+                    request.copyWith(oauth1AccessToken: token),
+                  ),
+                  onOauth1TokenSecretChanged: (secret) => _updateActiveRequest(
+                    request.copyWith(oauth1TokenSecret: secret),
+                  ),
+                  onOauth1CallbackUrlChanged: (url) => _updateActiveRequest(
+                    request.copyWith(oauth1CallbackUrl: url),
+                  ),
+                  onOauth1VerifierChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth1Verifier: value),
+                  ),
+                  onOauth1TimestampChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth1Timestamp: value),
+                  ),
+                  onOauth1NonceChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth1Nonce: value),
+                  ),
+                  onOauth1VersionChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth1Version: value),
+                  ),
+                  onOauth1RealmChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth1Realm: value),
+                  ),
+                  onOauth1IncludeBodyHashChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth1IncludeBodyHash: value),
+                      ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
