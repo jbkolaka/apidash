@@ -76,6 +76,12 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onAkamaiBaseUrlChanged,
     required this.onAkamaiHeadersToSignChanged,
     required this.onAkamaiMaxBodySizeChanged,
+    required this.onAwsSignatureSourceChanged,
+    required this.onAwsAccessKeyChanged,
+    required this.onAwsSecretKeyChanged,
+    required this.onAwsRegionChanged,
+    required this.onAwsServiceNameChanged,
+    required this.onAwsSessionTokenChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -149,6 +155,12 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onAkamaiBaseUrlChanged;
   final ValueChanged<String> onAkamaiHeadersToSignChanged;
   final ValueChanged<String> onAkamaiMaxBodySizeChanged;
+  final ValueChanged<WorkspaceAwsSignatureSource> onAwsSignatureSourceChanged;
+  final ValueChanged<String> onAwsAccessKeyChanged;
+  final ValueChanged<String> onAwsSecretKeyChanged;
+  final ValueChanged<String> onAwsRegionChanged;
+  final ValueChanged<String> onAwsServiceNameChanged;
+  final ValueChanged<String> onAwsSessionTokenChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -271,6 +283,12 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 akamaiBaseUrl: request.akamaiBaseUrl,
                 akamaiHeadersToSign: request.akamaiHeadersToSign,
                 akamaiMaxBodySize: request.akamaiMaxBodySize,
+                awsSignatureSource: request.awsSignatureSource,
+                awsAccessKey: request.awsAccessKey,
+                awsSecretKey: request.awsSecretKey,
+                awsRegion: request.awsRegion,
+                awsServiceName: request.awsServiceName,
+                awsSessionToken: request.awsSessionToken,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -346,6 +364,12 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onAkamaiHeadersToSignChanged:
                     widget.onAkamaiHeadersToSignChanged,
                 onAkamaiMaxBodySizeChanged: widget.onAkamaiMaxBodySizeChanged,
+                onAwsSignatureSourceChanged: widget.onAwsSignatureSourceChanged,
+                onAwsAccessKeyChanged: widget.onAwsAccessKeyChanged,
+                onAwsSecretKeyChanged: widget.onAwsSecretKeyChanged,
+                onAwsRegionChanged: widget.onAwsRegionChanged,
+                onAwsServiceNameChanged: widget.onAwsServiceNameChanged,
+                onAwsSessionTokenChanged: widget.onAwsSessionTokenChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -567,6 +591,12 @@ class _AuthTab extends StatefulWidget {
     required this.akamaiBaseUrl,
     required this.akamaiHeadersToSign,
     required this.akamaiMaxBodySize,
+    required this.awsSignatureSource,
+    required this.awsAccessKey,
+    required this.awsSecretKey,
+    required this.awsRegion,
+    required this.awsServiceName,
+    required this.awsSessionToken,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -630,6 +660,12 @@ class _AuthTab extends StatefulWidget {
     required this.onAkamaiBaseUrlChanged,
     required this.onAkamaiHeadersToSignChanged,
     required this.onAkamaiMaxBodySizeChanged,
+    required this.onAwsSignatureSourceChanged,
+    required this.onAwsAccessKeyChanged,
+    required this.onAwsSecretKeyChanged,
+    required this.onAwsRegionChanged,
+    required this.onAwsServiceNameChanged,
+    required this.onAwsSessionTokenChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -695,6 +731,12 @@ class _AuthTab extends StatefulWidget {
   final String akamaiBaseUrl;
   final String akamaiHeadersToSign;
   final String akamaiMaxBodySize;
+  final WorkspaceAwsSignatureSource awsSignatureSource;
+  final String awsAccessKey;
+  final String awsSecretKey;
+  final String awsRegion;
+  final String awsServiceName;
+  final String awsSessionToken;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -761,6 +803,12 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onAkamaiBaseUrlChanged;
   final ValueChanged<String> onAkamaiHeadersToSignChanged;
   final ValueChanged<String> onAkamaiMaxBodySizeChanged;
+  final ValueChanged<WorkspaceAwsSignatureSource> onAwsSignatureSourceChanged;
+  final ValueChanged<String> onAwsAccessKeyChanged;
+  final ValueChanged<String> onAwsSecretKeyChanged;
+  final ValueChanged<String> onAwsRegionChanged;
+  final ValueChanged<String> onAwsServiceNameChanged;
+  final ValueChanged<String> onAwsSessionTokenChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -795,6 +843,7 @@ class _AuthTabState extends State<_AuthTab> {
   bool _isOauth2AuthRequestKeyMenuOpen = false;
   int _oauth2AuthRequestKeyMenuIndex = -1;
   bool _isOauth1SignatureMethodMenuOpen = false;
+  bool _isAwsSignatureSourceMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -1493,6 +1542,68 @@ class _AuthTabState extends State<_AuthTab> {
                                     CAccordionItem(
                                       title: 'Advanced configuration',
                                       content: _akamaiAdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.awsSignature)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Builder(
+                                builder: (context) => _oauth2DropdownRow(
+                                  tokens: tokens,
+                                  label: 'Source',
+                                  value: widget.awsSignatureSource.label,
+                                  isOpen: _isAwsSignatureSourceMenuOpen,
+                                  onTap: () =>
+                                      _openAwsSignatureSourceMenu(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'aws-access-key',
+                                label: 'AccessKey',
+                                value: widget.awsAccessKey,
+                                onChanged: widget.onAwsAccessKeyChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'aws-secret-key',
+                                label: 'SecretKey',
+                                value: widget.awsSecretKey,
+                                obscureText: true,
+                                onChanged: widget.onAwsSecretKeyChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _awsAdvancedContent(tokens),
                                     ),
                                   ],
                                 ),
@@ -2736,6 +2847,76 @@ class _AuthTabState extends State<_AuthTab> {
         ),
       ],
     );
+  }
+
+  Widget _awsAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Postman auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'aws-region',
+          label: 'AWS Region',
+          value: widget.awsRegion,
+          hint: 'e.g. us-east-1',
+          onChanged: widget.onAwsRegionChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'aws-service-name',
+          label: 'Service Name',
+          value: widget.awsServiceName,
+          hint: 'e.g. s3',
+          onChanged: widget.onAwsServiceNameChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'aws-session-token',
+          label: 'Session Token',
+          value: widget.awsSessionToken,
+          onChanged: widget.onAwsSessionTokenChanged,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openAwsSignatureSourceMenu(BuildContext context) async {
+    if (_isAwsSignatureSourceMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isAwsSignatureSourceMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceAwsSignatureSource>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final source in WorkspaceAwsSignatureSource.values)
+              CMenuItem(label: source.label, value: source),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceAwsSignatureSource) {
+              widget.onAwsSignatureSourceChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isAwsSignatureSourceMenuOpen = false);
+    }
   }
 
   Widget _credentialFieldRow({
