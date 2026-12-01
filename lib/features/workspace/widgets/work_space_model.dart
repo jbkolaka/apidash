@@ -108,6 +108,28 @@ extension WorkspaceOAuth2ClientAuthenticationX
   };
 }
 
+enum WorkspaceOAuth1SignatureMethod {
+  hmacSha1,
+  hmacSha256,
+  hmacSha512,
+  rsaSha1,
+  rsaSha256,
+  rsaSha512,
+  plaintext,
+}
+
+extension WorkspaceOAuth1SignatureMethodX on WorkspaceOAuth1SignatureMethod {
+  String get label => switch (this) {
+    WorkspaceOAuth1SignatureMethod.hmacSha1 => 'HMAC-SHA1',
+    WorkspaceOAuth1SignatureMethod.hmacSha256 => 'HMAC-SHA256',
+    WorkspaceOAuth1SignatureMethod.hmacSha512 => 'HMAC-SHA512',
+    WorkspaceOAuth1SignatureMethod.rsaSha1 => 'RSA-SHA1',
+    WorkspaceOAuth1SignatureMethod.rsaSha256 => 'RSA-SHA256',
+    WorkspaceOAuth1SignatureMethod.rsaSha512 => 'RSA-SHA512',
+    WorkspaceOAuth1SignatureMethod.plaintext => 'PLAINTEXT',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -192,6 +214,18 @@ class WorkspaceRequest {
     this.oauth2AuthRequestParams = const [],
     this.oauth2TokenRequestParams = const [],
     this.oauth2RefreshRequestParams = const [],
+    this.oauth1SignatureMethod = WorkspaceOAuth1SignatureMethod.hmacSha1,
+    this.oauth1ConsumerKey = '',
+    this.oauth1ConsumerSecret = '',
+    this.oauth1AccessToken = '',
+    this.oauth1TokenSecret = '',
+    this.oauth1CallbackUrl = '',
+    this.oauth1Verifier = '',
+    this.oauth1Timestamp = '',
+    this.oauth1Nonce = '',
+    this.oauth1Version = '1.0',
+    this.oauth1Realm = '',
+    this.oauth1IncludeBodyHash = false,
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -245,6 +279,18 @@ class WorkspaceRequest {
   final List<WorkspaceKeyValue> oauth2AuthRequestParams;
   final List<WorkspaceKeyValue> oauth2TokenRequestParams;
   final List<WorkspaceKeyValue> oauth2RefreshRequestParams;
+  final WorkspaceOAuth1SignatureMethod oauth1SignatureMethod;
+  final String oauth1ConsumerKey;
+  final String oauth1ConsumerSecret;
+  final String oauth1AccessToken;
+  final String oauth1TokenSecret;
+  final String oauth1CallbackUrl;
+  final String oauth1Verifier;
+  final String oauth1Timestamp;
+  final String oauth1Nonce;
+  final String oauth1Version;
+  final String oauth1Realm;
+  final bool oauth1IncludeBodyHash;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -298,6 +344,18 @@ class WorkspaceRequest {
     List<WorkspaceKeyValue>? oauth2AuthRequestParams,
     List<WorkspaceKeyValue>? oauth2TokenRequestParams,
     List<WorkspaceKeyValue>? oauth2RefreshRequestParams,
+    WorkspaceOAuth1SignatureMethod? oauth1SignatureMethod,
+    String? oauth1ConsumerKey,
+    String? oauth1ConsumerSecret,
+    String? oauth1AccessToken,
+    String? oauth1TokenSecret,
+    String? oauth1CallbackUrl,
+    String? oauth1Verifier,
+    String? oauth1Timestamp,
+    String? oauth1Nonce,
+    String? oauth1Version,
+    String? oauth1Realm,
+    bool? oauth1IncludeBodyHash,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -358,6 +416,20 @@ class WorkspaceRequest {
           oauth2TokenRequestParams ?? this.oauth2TokenRequestParams,
       oauth2RefreshRequestParams:
           oauth2RefreshRequestParams ?? this.oauth2RefreshRequestParams,
+      oauth1SignatureMethod:
+          oauth1SignatureMethod ?? this.oauth1SignatureMethod,
+      oauth1ConsumerKey: oauth1ConsumerKey ?? this.oauth1ConsumerKey,
+      oauth1ConsumerSecret: oauth1ConsumerSecret ?? this.oauth1ConsumerSecret,
+      oauth1AccessToken: oauth1AccessToken ?? this.oauth1AccessToken,
+      oauth1TokenSecret: oauth1TokenSecret ?? this.oauth1TokenSecret,
+      oauth1CallbackUrl: oauth1CallbackUrl ?? this.oauth1CallbackUrl,
+      oauth1Verifier: oauth1Verifier ?? this.oauth1Verifier,
+      oauth1Timestamp: oauth1Timestamp ?? this.oauth1Timestamp,
+      oauth1Nonce: oauth1Nonce ?? this.oauth1Nonce,
+      oauth1Version: oauth1Version ?? this.oauth1Version,
+      oauth1Realm: oauth1Realm ?? this.oauth1Realm,
+      oauth1IncludeBodyHash:
+          oauth1IncludeBodyHash ?? this.oauth1IncludeBodyHash,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
