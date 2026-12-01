@@ -401,6 +401,23 @@ class _WorkSpaceState extends State<WorkSpace> {
                       ),
                   onAsapExpiryChanged: (value) =>
                       _updateActiveRequest(request.copyWith(asapExpiry: value)),
+                  onJwtAlgorithmChanged: (algorithm) => _updateActiveRequest(
+                    request.copyWith(jwtAlgorithm: algorithm),
+                  ),
+                  onJwtSecretChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(jwtSecret: value)),
+                  onJwtSecretBase64EncodedChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(jwtSecretBase64Encoded: value),
+                      ),
+                  onJwtPayloadChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(jwtPayload: value)),
+                  onJwtRequestHeaderPrefixChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(jwtRequestHeaderPrefix: value),
+                      ),
+                  onJwtHeadersChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(jwtHeaders: value)),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
