@@ -150,5 +150,58 @@ extension AuthHawk on _AuthTabState {
     }
   }
 
-
+  Widget _buildHawkAuthenticationForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'hawk',
+                label: 'Hawk Auth ID',
+                value: widget.hawkAuthId,
+                onChanged: widget.onHawkAuthIdChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'hawk',
+                label: 'Hawk Auth Key',
+                value: widget.hawkAuthKey,
+                onChanged: widget.onHawkAuthKeyChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _hawkAlgorithmRow(tokens),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _hawkAdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: CCheckbox(
+                  value: widget.hawkIncludePayloadHash,
+                  label: 'Include payload hash',
+                  onChange: widget.onHawkIncludePayloadHashChanged,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
