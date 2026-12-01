@@ -74,6 +74,40 @@ extension WorkspaceHawkAlgorithmX on WorkspaceHawkAlgorithm {
   };
 }
 
+enum WorkspaceOAuth2GrantType {
+  authorizationCode,
+  authorizationCodeWithPkce,
+  implicit,
+  passwordCredentials,
+  clientCredentials,
+}
+
+extension WorkspaceOAuth2GrantTypeX on WorkspaceOAuth2GrantType {
+  String get label => switch (this) {
+    WorkspaceOAuth2GrantType.authorizationCode => 'Authorization Code',
+    WorkspaceOAuth2GrantType.authorizationCodeWithPkce =>
+      'Authorization Code (With PKCE)',
+    WorkspaceOAuth2GrantType.implicit => 'Implicit',
+    WorkspaceOAuth2GrantType.passwordCredentials => 'Password Credentials',
+    WorkspaceOAuth2GrantType.clientCredentials => 'Client Credentials',
+  };
+}
+
+enum WorkspaceOAuth2ClientAuthentication {
+  sendAsBasicAuthHeader,
+  sendClientCredentialsInBody,
+}
+
+extension WorkspaceOAuth2ClientAuthenticationX
+    on WorkspaceOAuth2ClientAuthentication {
+  String get label => switch (this) {
+    WorkspaceOAuth2ClientAuthentication.sendAsBasicAuthHeader =>
+      'Send as Basic Auth header',
+    WorkspaceOAuth2ClientAuthentication.sendClientCredentialsInBody =>
+      'Send client credentials in body',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -82,17 +116,25 @@ class WorkspaceKeyValue {
     required this.key,
     required this.value,
     this.enabled = true,
+    this.sendIn,
   });
 
   final String key;
   final String value;
   final bool enabled;
+  final String? sendIn;
 
-  WorkspaceKeyValue copyWith({String? key, String? value, bool? enabled}) {
+  WorkspaceKeyValue copyWith({
+    String? key,
+    String? value,
+    bool? enabled,
+    String? sendIn,
+  }) {
     return WorkspaceKeyValue(
       key: key ?? this.key,
       value: value ?? this.value,
       enabled: enabled ?? this.enabled,
+      sendIn: sendIn ?? this.sendIn,
     );
   }
 }
@@ -131,6 +173,25 @@ class WorkspaceRequest {
     this.hawkAppDig = '',
     this.hawkTimestamp = '',
     this.hawkIncludePayloadHash = false,
+    this.oauth2CurrentToken = '',
+    this.oauth2HeaderPrefix = 'Bearer',
+    this.oauth2AutoRefreshToken = false,
+    this.oauth2ShareToken = false,
+    this.oauth2TokenName = '',
+    this.oauth2GrantType = WorkspaceOAuth2GrantType.authorizationCode,
+    this.oauth2CallbackUrl = '',
+    this.oauth2AuthUrl = '',
+    this.oauth2AccessTokenUrl = '',
+    this.oauth2ClientId = '',
+    this.oauth2ClientSecret = '',
+    this.oauth2Scope = '',
+    this.oauth2State = '',
+    this.oauth2ClientAuthentication =
+        WorkspaceOAuth2ClientAuthentication.sendAsBasicAuthHeader,
+    this.oauth2RefreshTokenUrl = '',
+    this.oauth2AuthRequestParams = const [],
+    this.oauth2TokenRequestParams = const [],
+    this.oauth2RefreshRequestParams = const [],
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -166,6 +227,24 @@ class WorkspaceRequest {
   final String hawkAppDig;
   final String hawkTimestamp;
   final bool hawkIncludePayloadHash;
+  final String oauth2CurrentToken;
+  final String oauth2HeaderPrefix;
+  final bool oauth2AutoRefreshToken;
+  final bool oauth2ShareToken;
+  final String oauth2TokenName;
+  final WorkspaceOAuth2GrantType oauth2GrantType;
+  final String oauth2CallbackUrl;
+  final String oauth2AuthUrl;
+  final String oauth2AccessTokenUrl;
+  final String oauth2ClientId;
+  final String oauth2ClientSecret;
+  final String oauth2Scope;
+  final String oauth2State;
+  final WorkspaceOAuth2ClientAuthentication oauth2ClientAuthentication;
+  final String oauth2RefreshTokenUrl;
+  final List<WorkspaceKeyValue> oauth2AuthRequestParams;
+  final List<WorkspaceKeyValue> oauth2TokenRequestParams;
+  final List<WorkspaceKeyValue> oauth2RefreshRequestParams;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -201,6 +280,24 @@ class WorkspaceRequest {
     String? hawkAppDig,
     String? hawkTimestamp,
     bool? hawkIncludePayloadHash,
+    String? oauth2CurrentToken,
+    String? oauth2HeaderPrefix,
+    bool? oauth2AutoRefreshToken,
+    bool? oauth2ShareToken,
+    String? oauth2TokenName,
+    WorkspaceOAuth2GrantType? oauth2GrantType,
+    String? oauth2CallbackUrl,
+    String? oauth2AuthUrl,
+    String? oauth2AccessTokenUrl,
+    String? oauth2ClientId,
+    String? oauth2ClientSecret,
+    String? oauth2Scope,
+    String? oauth2State,
+    WorkspaceOAuth2ClientAuthentication? oauth2ClientAuthentication,
+    String? oauth2RefreshTokenUrl,
+    List<WorkspaceKeyValue>? oauth2AuthRequestParams,
+    List<WorkspaceKeyValue>? oauth2TokenRequestParams,
+    List<WorkspaceKeyValue>? oauth2RefreshRequestParams,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -237,6 +334,30 @@ class WorkspaceRequest {
       hawkTimestamp: hawkTimestamp ?? this.hawkTimestamp,
       hawkIncludePayloadHash:
           hawkIncludePayloadHash ?? this.hawkIncludePayloadHash,
+      oauth2CurrentToken: oauth2CurrentToken ?? this.oauth2CurrentToken,
+      oauth2HeaderPrefix: oauth2HeaderPrefix ?? this.oauth2HeaderPrefix,
+      oauth2AutoRefreshToken:
+          oauth2AutoRefreshToken ?? this.oauth2AutoRefreshToken,
+      oauth2ShareToken: oauth2ShareToken ?? this.oauth2ShareToken,
+      oauth2TokenName: oauth2TokenName ?? this.oauth2TokenName,
+      oauth2GrantType: oauth2GrantType ?? this.oauth2GrantType,
+      oauth2CallbackUrl: oauth2CallbackUrl ?? this.oauth2CallbackUrl,
+      oauth2AuthUrl: oauth2AuthUrl ?? this.oauth2AuthUrl,
+      oauth2AccessTokenUrl: oauth2AccessTokenUrl ?? this.oauth2AccessTokenUrl,
+      oauth2ClientId: oauth2ClientId ?? this.oauth2ClientId,
+      oauth2ClientSecret: oauth2ClientSecret ?? this.oauth2ClientSecret,
+      oauth2Scope: oauth2Scope ?? this.oauth2Scope,
+      oauth2State: oauth2State ?? this.oauth2State,
+      oauth2ClientAuthentication:
+          oauth2ClientAuthentication ?? this.oauth2ClientAuthentication,
+      oauth2RefreshTokenUrl:
+          oauth2RefreshTokenUrl ?? this.oauth2RefreshTokenUrl,
+      oauth2AuthRequestParams:
+          oauth2AuthRequestParams ?? this.oauth2AuthRequestParams,
+      oauth2TokenRequestParams:
+          oauth2TokenRequestParams ?? this.oauth2TokenRequestParams,
+      oauth2RefreshRequestParams:
+          oauth2RefreshRequestParams ?? this.oauth2RefreshRequestParams,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
