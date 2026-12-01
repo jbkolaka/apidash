@@ -353,6 +353,21 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onAkamaiMaxBodySizeChanged: (value) => _updateActiveRequest(
                     request.copyWith(akamaiMaxBodySize: value),
                   ),
+                  onAwsSignatureSourceChanged: (source) => _updateActiveRequest(
+                    request.copyWith(awsSignatureSource: source),
+                  ),
+                  onAwsAccessKeyChanged: (key) =>
+                      _updateActiveRequest(request.copyWith(awsAccessKey: key)),
+                  onAwsSecretKeyChanged: (key) =>
+                      _updateActiveRequest(request.copyWith(awsSecretKey: key)),
+                  onAwsRegionChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(awsRegion: value)),
+                  onAwsServiceNameChanged: (value) => _updateActiveRequest(
+                    request.copyWith(awsServiceName: value),
+                  ),
+                  onAwsSessionTokenChanged: (value) => _updateActiveRequest(
+                    request.copyWith(awsSessionToken: value),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
