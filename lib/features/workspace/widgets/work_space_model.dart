@@ -130,6 +130,15 @@ extension WorkspaceOAuth1SignatureMethodX on WorkspaceOAuth1SignatureMethod {
   };
 }
 
+enum WorkspaceAwsSignatureSource { static, environment }
+
+extension WorkspaceAwsSignatureSourceX on WorkspaceAwsSignatureSource {
+  String get label => switch (this) {
+    WorkspaceAwsSignatureSource.static => 'Static',
+    WorkspaceAwsSignatureSource.environment => 'Environment',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -234,6 +243,12 @@ class WorkspaceRequest {
     this.akamaiBaseUrl = '',
     this.akamaiHeadersToSign = '',
     this.akamaiMaxBodySize = '',
+    this.awsSignatureSource = WorkspaceAwsSignatureSource.static,
+    this.awsAccessKey = '',
+    this.awsSecretKey = '',
+    this.awsRegion = '',
+    this.awsServiceName = '',
+    this.awsSessionToken = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -307,6 +322,12 @@ class WorkspaceRequest {
   final String akamaiBaseUrl;
   final String akamaiHeadersToSign;
   final String akamaiMaxBodySize;
+  final WorkspaceAwsSignatureSource awsSignatureSource;
+  final String awsAccessKey;
+  final String awsSecretKey;
+  final String awsRegion;
+  final String awsServiceName;
+  final String awsSessionToken;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -380,6 +401,12 @@ class WorkspaceRequest {
     String? akamaiBaseUrl,
     String? akamaiHeadersToSign,
     String? akamaiMaxBodySize,
+    WorkspaceAwsSignatureSource? awsSignatureSource,
+    String? awsAccessKey,
+    String? awsSecretKey,
+    String? awsRegion,
+    String? awsServiceName,
+    String? awsSessionToken,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -462,6 +489,12 @@ class WorkspaceRequest {
       akamaiBaseUrl: akamaiBaseUrl ?? this.akamaiBaseUrl,
       akamaiHeadersToSign: akamaiHeadersToSign ?? this.akamaiHeadersToSign,
       akamaiMaxBodySize: akamaiMaxBodySize ?? this.akamaiMaxBodySize,
+      awsSignatureSource: awsSignatureSource ?? this.awsSignatureSource,
+      awsAccessKey: awsAccessKey ?? this.awsAccessKey,
+      awsSecretKey: awsSecretKey ?? this.awsSecretKey,
+      awsRegion: awsRegion ?? this.awsRegion,
+      awsServiceName: awsServiceName ?? this.awsServiceName,
+      awsSessionToken: awsSessionToken ?? this.awsSessionToken,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
