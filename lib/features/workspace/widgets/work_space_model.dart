@@ -226,6 +226,14 @@ class WorkspaceRequest {
     this.oauth1Version = '1.0',
     this.oauth1Realm = '',
     this.oauth1IncludeBodyHash = false,
+    this.akamaiAccessToken = '',
+    this.akamaiClientToken = '',
+    this.akamaiClientSecret = '',
+    this.akamaiNonce = '',
+    this.akamaiTimestamp = '',
+    this.akamaiBaseUrl = '',
+    this.akamaiHeadersToSign = '',
+    this.akamaiMaxBodySize = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -291,6 +299,14 @@ class WorkspaceRequest {
   final String oauth1Version;
   final String oauth1Realm;
   final bool oauth1IncludeBodyHash;
+  final String akamaiAccessToken;
+  final String akamaiClientToken;
+  final String akamaiClientSecret;
+  final String akamaiNonce;
+  final String akamaiTimestamp;
+  final String akamaiBaseUrl;
+  final String akamaiHeadersToSign;
+  final String akamaiMaxBodySize;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -356,6 +372,14 @@ class WorkspaceRequest {
     String? oauth1Version,
     String? oauth1Realm,
     bool? oauth1IncludeBodyHash,
+    String? akamaiAccessToken,
+    String? akamaiClientToken,
+    String? akamaiClientSecret,
+    String? akamaiNonce,
+    String? akamaiTimestamp,
+    String? akamaiBaseUrl,
+    String? akamaiHeadersToSign,
+    String? akamaiMaxBodySize,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -430,6 +454,14 @@ class WorkspaceRequest {
       oauth1Realm: oauth1Realm ?? this.oauth1Realm,
       oauth1IncludeBodyHash:
           oauth1IncludeBodyHash ?? this.oauth1IncludeBodyHash,
+      akamaiAccessToken: akamaiAccessToken ?? this.akamaiAccessToken,
+      akamaiClientToken: akamaiClientToken ?? this.akamaiClientToken,
+      akamaiClientSecret: akamaiClientSecret ?? this.akamaiClientSecret,
+      akamaiNonce: akamaiNonce ?? this.akamaiNonce,
+      akamaiTimestamp: akamaiTimestamp ?? this.akamaiTimestamp,
+      akamaiBaseUrl: akamaiBaseUrl ?? this.akamaiBaseUrl,
+      akamaiHeadersToSign: akamaiHeadersToSign ?? this.akamaiHeadersToSign,
+      akamaiMaxBodySize: akamaiMaxBodySize ?? this.akamaiMaxBodySize,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
