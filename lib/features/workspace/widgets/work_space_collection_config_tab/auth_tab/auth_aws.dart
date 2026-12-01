@@ -71,5 +71,58 @@ extension AuthAws on _AuthTabState {
     }
   }
 
-
+  Widget _buildAwsSignatureForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Builder(
+                builder: (context) => _oauth2DropdownRow(
+                  tokens: tokens,
+                  label: 'Source',
+                  value: widget.awsSignatureSource.label,
+                  isOpen: _isAwsSignatureSourceMenuOpen,
+                  onTap: () => _openAwsSignatureSourceMenu(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'aws-access-key',
+                label: 'AccessKey',
+                value: widget.awsAccessKey,
+                onChanged: widget.onAwsAccessKeyChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'aws-secret-key',
+                label: 'SecretKey',
+                value: widget.awsSecretKey,
+                obscureText: true,
+                onChanged: widget.onAwsSecretKeyChanged,
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _awsAdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
