@@ -1804,7 +1804,12 @@ class _AuthTabState extends State<_AuthTab> {
                 style: TypeScale.label01.copyWith(color: tokens.textSecondary),
               ),
             ),
-            CToggle(value: value, showStatusLabel: false, onToggle: onChanged),
+            CToggle(
+              size: CToggleSize.sm,
+              value: value,
+              showStatusLabel: false,
+              onToggle: onChanged,
+            ),
           ],
         ),
         const SizedBox(height: Spacing.v8px05remSpacing03),
