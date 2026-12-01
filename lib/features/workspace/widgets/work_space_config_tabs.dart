@@ -29,6 +29,15 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onDigestNonceCountChanged,
     required this.onDigestClientNonceChanged,
     required this.onDigestOpaqueChanged,
+    required this.onHawkAuthIdChanged,
+    required this.onHawkAuthKeyChanged,
+    required this.onHawkAlgorithmChanged,
+    required this.onHawkUserChanged,
+    required this.onHawkNanoChanged,
+    required this.onHawkExtChanged,
+    required this.onHawkAppDigChanged,
+    required this.onHawkTimestampChanged,
+    required this.onHawkIncludePayloadHashChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -52,6 +61,15 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onDigestNonceCountChanged;
   final ValueChanged<String> onDigestClientNonceChanged;
   final ValueChanged<String> onDigestOpaqueChanged;
+  final ValueChanged<String> onHawkAuthIdChanged;
+  final ValueChanged<String> onHawkAuthKeyChanged;
+  final ValueChanged<WorkspaceHawkAlgorithm> onHawkAlgorithmChanged;
+  final ValueChanged<String> onHawkUserChanged;
+  final ValueChanged<String> onHawkNanoChanged;
+  final ValueChanged<String> onHawkExtChanged;
+  final ValueChanged<String> onHawkAppDigChanged;
+  final ValueChanged<String> onHawkTimestampChanged;
+  final ValueChanged<bool> onHawkIncludePayloadHashChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -127,6 +145,15 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 digestNonceCount: request.digestNonceCount,
                 digestClientNonce: request.digestClientNonce,
                 digestOpaque: request.digestOpaque,
+                hawkAuthId: request.hawkAuthId,
+                hawkAuthKey: request.hawkAuthKey,
+                hawkAlgorithm: request.hawkAlgorithm,
+                hawkUser: request.hawkUser,
+                hawkNano: request.hawkNano,
+                hawkExt: request.hawkExt,
+                hawkAppDig: request.hawkAppDig,
+                hawkTimestamp: request.hawkTimestamp,
+                hawkIncludePayloadHash: request.hawkIncludePayloadHash,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -143,6 +170,16 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onDigestNonceCountChanged: widget.onDigestNonceCountChanged,
                 onDigestClientNonceChanged: widget.onDigestClientNonceChanged,
                 onDigestOpaqueChanged: widget.onDigestOpaqueChanged,
+                onHawkAuthIdChanged: widget.onHawkAuthIdChanged,
+                onHawkAuthKeyChanged: widget.onHawkAuthKeyChanged,
+                onHawkAlgorithmChanged: widget.onHawkAlgorithmChanged,
+                onHawkUserChanged: widget.onHawkUserChanged,
+                onHawkNanoChanged: widget.onHawkNanoChanged,
+                onHawkExtChanged: widget.onHawkExtChanged,
+                onHawkAppDigChanged: widget.onHawkAppDigChanged,
+                onHawkTimestampChanged: widget.onHawkTimestampChanged,
+                onHawkIncludePayloadHashChanged:
+                    widget.onHawkIncludePayloadHashChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -317,6 +354,15 @@ class _AuthTab extends StatefulWidget {
     required this.digestNonceCount,
     required this.digestClientNonce,
     required this.digestOpaque,
+    required this.hawkAuthId,
+    required this.hawkAuthKey,
+    required this.hawkAlgorithm,
+    required this.hawkUser,
+    required this.hawkNano,
+    required this.hawkExt,
+    required this.hawkAppDig,
+    required this.hawkTimestamp,
+    required this.hawkIncludePayloadHash,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -333,6 +379,15 @@ class _AuthTab extends StatefulWidget {
     required this.onDigestNonceCountChanged,
     required this.onDigestClientNonceChanged,
     required this.onDigestOpaqueChanged,
+    required this.onHawkAuthIdChanged,
+    required this.onHawkAuthKeyChanged,
+    required this.onHawkAlgorithmChanged,
+    required this.onHawkUserChanged,
+    required this.onHawkNanoChanged,
+    required this.onHawkExtChanged,
+    required this.onHawkAppDigChanged,
+    required this.onHawkTimestampChanged,
+    required this.onHawkIncludePayloadHashChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -351,6 +406,15 @@ class _AuthTab extends StatefulWidget {
   final String digestNonceCount;
   final String digestClientNonce;
   final String digestOpaque;
+  final String hawkAuthId;
+  final String hawkAuthKey;
+  final WorkspaceHawkAlgorithm hawkAlgorithm;
+  final String hawkUser;
+  final String hawkNano;
+  final String hawkExt;
+  final String hawkAppDig;
+  final String hawkTimestamp;
+  final bool hawkIncludePayloadHash;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -367,6 +431,15 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onDigestNonceCountChanged;
   final ValueChanged<String> onDigestClientNonceChanged;
   final ValueChanged<String> onDigestOpaqueChanged;
+  final ValueChanged<String> onHawkAuthIdChanged;
+  final ValueChanged<String> onHawkAuthKeyChanged;
+  final ValueChanged<WorkspaceHawkAlgorithm> onHawkAlgorithmChanged;
+  final ValueChanged<String> onHawkUserChanged;
+  final ValueChanged<String> onHawkNanoChanged;
+  final ValueChanged<String> onHawkExtChanged;
+  final ValueChanged<String> onHawkAppDigChanged;
+  final ValueChanged<String> onHawkTimestampChanged;
+  final ValueChanged<bool> onHawkIncludePayloadHashChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -394,6 +467,7 @@ class _AuthTabState extends State<_AuthTab> {
   bool _isAuthMenuOpen = false;
   bool _isApiKeyMenuOpen = false;
   bool _isDigestAlgorithmMenuOpen = false;
+  bool _isHawkAlgorithmMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -652,6 +726,71 @@ class _AuthTabState extends State<_AuthTab> {
                                       content: _digestAdvancedContent(tokens),
                                     ),
                                   ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType ==
+                      WorkspaceAuthType.hawkAuthentication)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'hawk',
+                                label: 'Hawk Auth ID',
+                                value: widget.hawkAuthId,
+                                onChanged: widget.onHawkAuthIdChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'hawk',
+                                label: 'Hawk Auth Key',
+                                value: widget.hawkAuthKey,
+                                onChanged: widget.onHawkAuthKeyChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _hawkAlgorithmRow(tokens),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _hawkAdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CCheckbox(
+                                  value: widget.hawkIncludePayloadHash,
+                                  label: 'Include payload hash',
+                                  onChange:
+                                      widget.onHawkIncludePayloadHashChanged,
                                 ),
                               ),
                             ],
@@ -1015,6 +1154,159 @@ class _AuthTabState extends State<_AuthTab> {
       );
     } finally {
       if (mounted) setState(() => _isDigestAlgorithmMenuOpen = false);
+    }
+  }
+
+  Widget _hawkAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Api-dash auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'hawk-user',
+          label: 'user',
+          value: widget.hawkUser,
+          onChanged: widget.onHawkUserChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'hawk-nano',
+          label: 'nano',
+          value: widget.hawkNano,
+          onChanged: widget.onHawkNanoChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'hawk-ext',
+          label: 'ext',
+          value: widget.hawkExt,
+          onChanged: widget.onHawkExtChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'hawk-appdig',
+          label: 'appdig',
+          value: widget.hawkAppDig,
+          onChanged: widget.onHawkAppDigChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'hawk-timestamp',
+          label: 'Time stamp',
+          value: widget.hawkTimestamp,
+          onChanged: widget.onHawkTimestampChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _hawkAlgorithmRow(AppThemeTokens tokens) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            'Algorithm',
+            style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: Spacing.v8px05remSpacing03),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: Breakpoint.asideLeftMinWidth,
+            ),
+            child: Builder(
+              builder: (context) => _buildHawkAlgorithmTrigger(context, tokens),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHawkAlgorithmTrigger(
+    BuildContext context,
+    AppThemeTokens tokens,
+  ) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openHawkAlgorithmMenu(context),
+        hoverColor: tokens.layerHover01,
+        child: Container(
+          width: double.infinity,
+          height: Spacing.v40px25remSpacing08,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.v16px1remSpacing05,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(
+              color: _isHawkAlgorithmMenuOpen
+                  ? tokens.borderInteractive
+                  : tokens.borderSubtle01,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.hawkAlgorithm.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.v8px05remSpacing03),
+              Icon(CIcons.chevronDown, size: 16, color: tokens.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openHawkAlgorithmMenu(BuildContext context) async {
+    if (_isHawkAlgorithmMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isHawkAlgorithmMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceHawkAlgorithm>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final algorithm in WorkspaceHawkAlgorithm.values)
+              CMenuItem(label: algorithm.label, value: algorithm),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceHawkAlgorithm) {
+              widget.onHawkAlgorithmChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isHawkAlgorithmMenuOpen = false);
     }
   }
 
