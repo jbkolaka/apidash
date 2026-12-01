@@ -86,6 +86,14 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onNtlmPasswordChanged,
     required this.onNtlmDomainChanged,
     required this.onNtlmWorkstationChanged,
+    required this.onAsapAlgorithmChanged,
+    required this.onAsapIssuerChanged,
+    required this.onAsapAudienceChanged,
+    required this.onAsapKeyIdChanged,
+    required this.onAsapPrivateKeyChanged,
+    required this.onAsapSubjectChanged,
+    required this.onAsapAdditionalClaimsChanged,
+    required this.onAsapExpiryChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -169,6 +177,14 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onNtlmPasswordChanged;
   final ValueChanged<String> onNtlmDomainChanged;
   final ValueChanged<String> onNtlmWorkstationChanged;
+  final ValueChanged<WorkspaceAsapAlgorithm> onAsapAlgorithmChanged;
+  final ValueChanged<String> onAsapIssuerChanged;
+  final ValueChanged<String> onAsapAudienceChanged;
+  final ValueChanged<String> onAsapKeyIdChanged;
+  final ValueChanged<String> onAsapPrivateKeyChanged;
+  final ValueChanged<String> onAsapSubjectChanged;
+  final ValueChanged<String> onAsapAdditionalClaimsChanged;
+  final ValueChanged<String> onAsapExpiryChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -301,6 +317,14 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 ntlmPassword: request.ntlmPassword,
                 ntlmDomain: request.ntlmDomain,
                 ntlmWorkstation: request.ntlmWorkstation,
+                asapAlgorithm: request.asapAlgorithm,
+                asapIssuer: request.asapIssuer,
+                asapAudience: request.asapAudience,
+                asapKeyId: request.asapKeyId,
+                asapPrivateKey: request.asapPrivateKey,
+                asapSubject: request.asapSubject,
+                asapAdditionalClaims: request.asapAdditionalClaims,
+                asapExpiry: request.asapExpiry,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -386,6 +410,15 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onNtlmPasswordChanged: widget.onNtlmPasswordChanged,
                 onNtlmDomainChanged: widget.onNtlmDomainChanged,
                 onNtlmWorkstationChanged: widget.onNtlmWorkstationChanged,
+                onAsapAlgorithmChanged: widget.onAsapAlgorithmChanged,
+                onAsapIssuerChanged: widget.onAsapIssuerChanged,
+                onAsapAudienceChanged: widget.onAsapAudienceChanged,
+                onAsapKeyIdChanged: widget.onAsapKeyIdChanged,
+                onAsapPrivateKeyChanged: widget.onAsapPrivateKeyChanged,
+                onAsapSubjectChanged: widget.onAsapSubjectChanged,
+                onAsapAdditionalClaimsChanged:
+                    widget.onAsapAdditionalClaimsChanged,
+                onAsapExpiryChanged: widget.onAsapExpiryChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -617,6 +650,14 @@ class _AuthTab extends StatefulWidget {
     required this.ntlmPassword,
     required this.ntlmDomain,
     required this.ntlmWorkstation,
+    required this.asapAlgorithm,
+    required this.asapIssuer,
+    required this.asapAudience,
+    required this.asapKeyId,
+    required this.asapPrivateKey,
+    required this.asapSubject,
+    required this.asapAdditionalClaims,
+    required this.asapExpiry,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -690,6 +731,14 @@ class _AuthTab extends StatefulWidget {
     required this.onNtlmPasswordChanged,
     required this.onNtlmDomainChanged,
     required this.onNtlmWorkstationChanged,
+    required this.onAsapAlgorithmChanged,
+    required this.onAsapIssuerChanged,
+    required this.onAsapAudienceChanged,
+    required this.onAsapKeyIdChanged,
+    required this.onAsapPrivateKeyChanged,
+    required this.onAsapSubjectChanged,
+    required this.onAsapAdditionalClaimsChanged,
+    required this.onAsapExpiryChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -765,6 +814,14 @@ class _AuthTab extends StatefulWidget {
   final String ntlmPassword;
   final String ntlmDomain;
   final String ntlmWorkstation;
+  final WorkspaceAsapAlgorithm asapAlgorithm;
+  final String asapIssuer;
+  final String asapAudience;
+  final String asapKeyId;
+  final String asapPrivateKey;
+  final String asapSubject;
+  final String asapAdditionalClaims;
+  final String asapExpiry;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -841,6 +898,14 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onNtlmPasswordChanged;
   final ValueChanged<String> onNtlmDomainChanged;
   final ValueChanged<String> onNtlmWorkstationChanged;
+  final ValueChanged<WorkspaceAsapAlgorithm> onAsapAlgorithmChanged;
+  final ValueChanged<String> onAsapIssuerChanged;
+  final ValueChanged<String> onAsapAudienceChanged;
+  final ValueChanged<String> onAsapKeyIdChanged;
+  final ValueChanged<String> onAsapPrivateKeyChanged;
+  final ValueChanged<String> onAsapSubjectChanged;
+  final ValueChanged<String> onAsapAdditionalClaimsChanged;
+  final ValueChanged<String> onAsapExpiryChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -876,6 +941,7 @@ class _AuthTabState extends State<_AuthTab> {
   int _oauth2AuthRequestKeyMenuIndex = -1;
   bool _isOauth1SignatureMethodMenuOpen = false;
   bool _isAwsSignatureSourceMenuOpen = false;
+  bool _isAsapAlgorithmMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -1686,6 +1752,126 @@ class _AuthTabState extends State<_AuthTab> {
                                     CAccordionItem(
                                       title: 'Advanced configuration',
                                       content: _ntlmAdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.asap)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Builder(
+                                builder: (context) => _oauth2DropdownRow(
+                                  tokens: tokens,
+                                  label: 'Algorithm',
+                                  value: widget.asapAlgorithm.label,
+                                  isOpen: _isAsapAlgorithmMenuOpen,
+                                  onTap: () => _openAsapAlgorithmMenu(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'asap-issuer',
+                                label: 'Issuer',
+                                value: widget.asapIssuer,
+                                onChanged: widget.onAsapIssuerChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'asap-audience',
+                                label: 'Audience',
+                                value: widget.asapAudience,
+                                onChanged: widget.onAsapAudienceChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'asap-key-id',
+                                label: 'Key ID',
+                                value: widget.asapKeyId,
+                                onChanged: widget.onAsapKeyIdChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              Text(
+                                'Private key',
+                                style: TypeScale.label01.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              CButton(
+                                label: 'Select File',
+                                size: CButtonSize.sm,
+                                kind: CButtonKind.secondary,
+                                onTap: () {},
+                              ),
+                              const SizedBox(
+                                height: Spacing.v8px05remSpacing03,
+                              ),
+                              Container(
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: tokens.field01,
+                                  border: Border.all(
+                                    color: tokens.borderSubtle01,
+                                  ),
+                                ),
+                                child: TextField(
+                                  controller: TextEditingController(
+                                    text: widget.asapPrivateKey,
+                                  ),
+                                  maxLines: 5,
+                                  onChanged: widget.onAsapPrivateKeyChanged,
+                                  style: TypeScale.bodyCompact01.copyWith(
+                                    color: tokens.textPrimary,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: '-----BEGIN PRIVATE KEY-----',
+                                    hintStyle: TypeScale.bodyCompact01.copyWith(
+                                      color: tokens.textPlaceholder,
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding: const EdgeInsets.all(
+                                      Spacing.v8px05remSpacing03,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Optional',
+                                      content: _asapOptionalContent(tokens),
                                     ),
                                   ],
                                 ),
@@ -3030,6 +3216,110 @@ class _AuthTabState extends State<_AuthTab> {
         ),
       ],
     );
+  }
+
+  Widget _asapOptionalContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'asap-subject',
+          label: 'Subject',
+          value: widget.asapSubject,
+          onChanged: widget.onAsapSubjectChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        Text(
+          'Additional claims',
+          style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v8px05remSpacing03),
+        Container(
+          height: 96,
+          decoration: BoxDecoration(
+            color: tokens.field01,
+            border: Border.all(color: tokens.borderSubtle01),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: TextEditingController(
+                    text: widget.asapAdditionalClaims,
+                  ),
+                  maxLines: 4,
+                  onChanged: widget.onAsapAdditionalClaimsChanged,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '{}',
+                    hintStyle: TypeScale.bodyCompact01.copyWith(
+                      color: tokens.textPlaceholder,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.all(
+                      Spacing.v8px05remSpacing03,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(Spacing.v8px05remSpacing03),
+                child: Text(
+                  '{}',
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'asap-expiry',
+          label: 'Expiry',
+          value: widget.asapExpiry,
+          hint: 'e.g. 3600, default: 1h',
+          onChanged: widget.onAsapExpiryChanged,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openAsapAlgorithmMenu(BuildContext context) async {
+    if (_isAsapAlgorithmMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isAsapAlgorithmMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceAsapAlgorithm>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final algorithm in WorkspaceAsapAlgorithm.values)
+              CMenuItem(label: algorithm.label, value: algorithm),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceAsapAlgorithm) {
+              widget.onAsapAlgorithmChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isAsapAlgorithmMenuOpen = false);
+    }
   }
 
   Widget _credentialFieldRow({
