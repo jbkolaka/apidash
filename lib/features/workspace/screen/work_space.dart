@@ -379,6 +379,28 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onNtlmWorkstationChanged: (value) => _updateActiveRequest(
                     request.copyWith(ntlmWorkstation: value),
                   ),
+                  onAsapAlgorithmChanged: (algorithm) => _updateActiveRequest(
+                    request.copyWith(asapAlgorithm: algorithm),
+                  ),
+                  onAsapIssuerChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(asapIssuer: value)),
+                  onAsapAudienceChanged: (value) => _updateActiveRequest(
+                    request.copyWith(asapAudience: value),
+                  ),
+                  onAsapKeyIdChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(asapKeyId: value)),
+                  onAsapPrivateKeyChanged: (value) => _updateActiveRequest(
+                    request.copyWith(asapPrivateKey: value),
+                  ),
+                  onAsapSubjectChanged: (value) => _updateActiveRequest(
+                    request.copyWith(asapSubject: value),
+                  ),
+                  onAsapAdditionalClaimsChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(asapAdditionalClaims: value),
+                      ),
+                  onAsapExpiryChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(asapExpiry: value)),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
