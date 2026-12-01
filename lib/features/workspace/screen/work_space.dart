@@ -231,6 +231,65 @@ class _WorkSpaceState extends State<WorkSpace> {
                       _updateActiveRequest(
                         request.copyWith(hawkIncludePayloadHash: value),
                       ),
+                  onOauth2CurrentTokenChanged: (token) => _updateActiveRequest(
+                    request.copyWith(oauth2CurrentToken: token),
+                  ),
+                  onOauth2HeaderPrefixChanged: (prefix) => _updateActiveRequest(
+                    request.copyWith(oauth2HeaderPrefix: prefix),
+                  ),
+                  onOauth2AutoRefreshTokenChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth2AutoRefreshToken: value),
+                      ),
+                  onOauth2ShareTokenChanged: (value) => _updateActiveRequest(
+                    request.copyWith(oauth2ShareToken: value),
+                  ),
+                  onOauth2TokenNameChanged: (name) => _updateActiveRequest(
+                    request.copyWith(oauth2TokenName: name),
+                  ),
+                  onOauth2GrantTypeChanged: (type) => _updateActiveRequest(
+                    request.copyWith(oauth2GrantType: type),
+                  ),
+                  onOauth2CallbackUrlChanged: (url) => _updateActiveRequest(
+                    request.copyWith(oauth2CallbackUrl: url),
+                  ),
+                  onOauth2AuthUrlChanged: (url) => _updateActiveRequest(
+                    request.copyWith(oauth2AuthUrl: url),
+                  ),
+                  onOauth2AccessTokenUrlChanged: (url) => _updateActiveRequest(
+                    request.copyWith(oauth2AccessTokenUrl: url),
+                  ),
+                  onOauth2ClientIdChanged: (id) => _updateActiveRequest(
+                    request.copyWith(oauth2ClientId: id),
+                  ),
+                  onOauth2ClientSecretChanged: (secret) => _updateActiveRequest(
+                    request.copyWith(oauth2ClientSecret: secret),
+                  ),
+                  onOauth2ScopeChanged: (scope) => _updateActiveRequest(
+                    request.copyWith(oauth2Scope: scope),
+                  ),
+                  onOauth2StateChanged: (state) => _updateActiveRequest(
+                    request.copyWith(oauth2State: state),
+                  ),
+                  onOauth2ClientAuthenticationChanged: (type) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth2ClientAuthentication: type),
+                      ),
+                  onOauth2RefreshTokenUrlChanged: (url) => _updateActiveRequest(
+                    request.copyWith(oauth2RefreshTokenUrl: url),
+                  ),
+                  onOauth2AuthRequestParamsChanged: (items) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth2AuthRequestParams: items),
+                      ),
+                  onOauth2TokenRequestParamsChanged: (items) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth2TokenRequestParams: items),
+                      ),
+                  onOauth2RefreshRequestParamsChanged: (items) =>
+                      _updateActiveRequest(
+                        request.copyWith(oauth2RefreshRequestParams: items),
+                      ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
