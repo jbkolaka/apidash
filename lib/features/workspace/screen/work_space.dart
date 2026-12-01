@@ -208,6 +208,29 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onDigestOpaqueChanged: (opaque) => _updateActiveRequest(
                     request.copyWith(digestOpaque: opaque),
                   ),
+                  onHawkAuthIdChanged: (id) =>
+                      _updateActiveRequest(request.copyWith(hawkAuthId: id)),
+                  onHawkAuthKeyChanged: (key) =>
+                      _updateActiveRequest(request.copyWith(hawkAuthKey: key)),
+                  onHawkAlgorithmChanged: (algorithm) => _updateActiveRequest(
+                    request.copyWith(hawkAlgorithm: algorithm),
+                  ),
+                  onHawkUserChanged: (user) =>
+                      _updateActiveRequest(request.copyWith(hawkUser: user)),
+                  onHawkNanoChanged: (nano) =>
+                      _updateActiveRequest(request.copyWith(hawkNano: nano)),
+                  onHawkExtChanged: (ext) =>
+                      _updateActiveRequest(request.copyWith(hawkExt: ext)),
+                  onHawkAppDigChanged: (appDig) => _updateActiveRequest(
+                    request.copyWith(hawkAppDig: appDig),
+                  ),
+                  onHawkTimestampChanged: (timestamp) => _updateActiveRequest(
+                    request.copyWith(hawkTimestamp: timestamp),
+                  ),
+                  onHawkIncludePayloadHashChanged: (value) =>
+                      _updateActiveRequest(
+                        request.copyWith(hawkIncludePayloadHash: value),
+                      ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
