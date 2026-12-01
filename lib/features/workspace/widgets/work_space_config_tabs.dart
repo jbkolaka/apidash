@@ -56,6 +56,18 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onOauth2AuthRequestParamsChanged,
     required this.onOauth2TokenRequestParamsChanged,
     required this.onOauth2RefreshRequestParamsChanged,
+    required this.onOauth1SignatureMethodChanged,
+    required this.onOauth1ConsumerKeyChanged,
+    required this.onOauth1ConsumerSecretChanged,
+    required this.onOauth1AccessTokenChanged,
+    required this.onOauth1TokenSecretChanged,
+    required this.onOauth1CallbackUrlChanged,
+    required this.onOauth1VerifierChanged,
+    required this.onOauth1TimestampChanged,
+    required this.onOauth1NonceChanged,
+    required this.onOauth1VersionChanged,
+    required this.onOauth1RealmChanged,
+    required this.onOauth1IncludeBodyHashChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -108,6 +120,19 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<List<WorkspaceKeyValue>> onOauth2TokenRequestParamsChanged;
   final ValueChanged<List<WorkspaceKeyValue>>
   onOauth2RefreshRequestParamsChanged;
+  final ValueChanged<WorkspaceOAuth1SignatureMethod>
+  onOauth1SignatureMethodChanged;
+  final ValueChanged<String> onOauth1ConsumerKeyChanged;
+  final ValueChanged<String> onOauth1ConsumerSecretChanged;
+  final ValueChanged<String> onOauth1AccessTokenChanged;
+  final ValueChanged<String> onOauth1TokenSecretChanged;
+  final ValueChanged<String> onOauth1CallbackUrlChanged;
+  final ValueChanged<String> onOauth1VerifierChanged;
+  final ValueChanged<String> onOauth1TimestampChanged;
+  final ValueChanged<String> onOauth1NonceChanged;
+  final ValueChanged<String> onOauth1VersionChanged;
+  final ValueChanged<String> onOauth1RealmChanged;
+  final ValueChanged<bool> onOauth1IncludeBodyHashChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -210,6 +235,18 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 oauth2AuthRequestParams: request.oauth2AuthRequestParams,
                 oauth2TokenRequestParams: request.oauth2TokenRequestParams,
                 oauth2RefreshRequestParams: request.oauth2RefreshRequestParams,
+                oauth1SignatureMethod: request.oauth1SignatureMethod,
+                oauth1ConsumerKey: request.oauth1ConsumerKey,
+                oauth1ConsumerSecret: request.oauth1ConsumerSecret,
+                oauth1AccessToken: request.oauth1AccessToken,
+                oauth1TokenSecret: request.oauth1TokenSecret,
+                oauth1CallbackUrl: request.oauth1CallbackUrl,
+                oauth1Verifier: request.oauth1Verifier,
+                oauth1Timestamp: request.oauth1Timestamp,
+                oauth1Nonce: request.oauth1Nonce,
+                oauth1Version: request.oauth1Version,
+                oauth1Realm: request.oauth1Realm,
+                oauth1IncludeBodyHash: request.oauth1IncludeBodyHash,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -261,6 +298,21 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                     widget.onOauth2TokenRequestParamsChanged,
                 onOauth2RefreshRequestParamsChanged:
                     widget.onOauth2RefreshRequestParamsChanged,
+                onOauth1SignatureMethodChanged:
+                    widget.onOauth1SignatureMethodChanged,
+                onOauth1ConsumerKeyChanged: widget.onOauth1ConsumerKeyChanged,
+                onOauth1ConsumerSecretChanged:
+                    widget.onOauth1ConsumerSecretChanged,
+                onOauth1AccessTokenChanged: widget.onOauth1AccessTokenChanged,
+                onOauth1TokenSecretChanged: widget.onOauth1TokenSecretChanged,
+                onOauth1CallbackUrlChanged: widget.onOauth1CallbackUrlChanged,
+                onOauth1VerifierChanged: widget.onOauth1VerifierChanged,
+                onOauth1TimestampChanged: widget.onOauth1TimestampChanged,
+                onOauth1NonceChanged: widget.onOauth1NonceChanged,
+                onOauth1VersionChanged: widget.onOauth1VersionChanged,
+                onOauth1RealmChanged: widget.onOauth1RealmChanged,
+                onOauth1IncludeBodyHashChanged:
+                    widget.onOauth1IncludeBodyHashChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -462,6 +514,18 @@ class _AuthTab extends StatefulWidget {
     required this.oauth2AuthRequestParams,
     required this.oauth2TokenRequestParams,
     required this.oauth2RefreshRequestParams,
+    required this.oauth1SignatureMethod,
+    required this.oauth1ConsumerKey,
+    required this.oauth1ConsumerSecret,
+    required this.oauth1AccessToken,
+    required this.oauth1TokenSecret,
+    required this.oauth1CallbackUrl,
+    required this.oauth1Verifier,
+    required this.oauth1Timestamp,
+    required this.oauth1Nonce,
+    required this.oauth1Version,
+    required this.oauth1Realm,
+    required this.oauth1IncludeBodyHash,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -505,6 +569,18 @@ class _AuthTab extends StatefulWidget {
     required this.onOauth2AuthRequestParamsChanged,
     required this.onOauth2TokenRequestParamsChanged,
     required this.onOauth2RefreshRequestParamsChanged,
+    required this.onOauth1SignatureMethodChanged,
+    required this.onOauth1ConsumerKeyChanged,
+    required this.onOauth1ConsumerSecretChanged,
+    required this.onOauth1AccessTokenChanged,
+    required this.onOauth1TokenSecretChanged,
+    required this.onOauth1CallbackUrlChanged,
+    required this.onOauth1VerifierChanged,
+    required this.onOauth1TimestampChanged,
+    required this.onOauth1NonceChanged,
+    required this.onOauth1VersionChanged,
+    required this.onOauth1RealmChanged,
+    required this.onOauth1IncludeBodyHashChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -550,6 +626,18 @@ class _AuthTab extends StatefulWidget {
   final List<WorkspaceKeyValue> oauth2AuthRequestParams;
   final List<WorkspaceKeyValue> oauth2TokenRequestParams;
   final List<WorkspaceKeyValue> oauth2RefreshRequestParams;
+  final WorkspaceOAuth1SignatureMethod oauth1SignatureMethod;
+  final String oauth1ConsumerKey;
+  final String oauth1ConsumerSecret;
+  final String oauth1AccessToken;
+  final String oauth1TokenSecret;
+  final String oauth1CallbackUrl;
+  final String oauth1Verifier;
+  final String oauth1Timestamp;
+  final String oauth1Nonce;
+  final String oauth1Version;
+  final String oauth1Realm;
+  final bool oauth1IncludeBodyHash;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -595,6 +683,19 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<List<WorkspaceKeyValue>> onOauth2TokenRequestParamsChanged;
   final ValueChanged<List<WorkspaceKeyValue>>
   onOauth2RefreshRequestParamsChanged;
+  final ValueChanged<WorkspaceOAuth1SignatureMethod>
+  onOauth1SignatureMethodChanged;
+  final ValueChanged<String> onOauth1ConsumerKeyChanged;
+  final ValueChanged<String> onOauth1ConsumerSecretChanged;
+  final ValueChanged<String> onOauth1AccessTokenChanged;
+  final ValueChanged<String> onOauth1TokenSecretChanged;
+  final ValueChanged<String> onOauth1CallbackUrlChanged;
+  final ValueChanged<String> onOauth1VerifierChanged;
+  final ValueChanged<String> onOauth1TimestampChanged;
+  final ValueChanged<String> onOauth1NonceChanged;
+  final ValueChanged<String> onOauth1VersionChanged;
+  final ValueChanged<String> onOauth1RealmChanged;
+  final ValueChanged<bool> onOauth1IncludeBodyHashChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -628,6 +729,7 @@ class _AuthTabState extends State<_AuthTab> {
   bool _isOauth2ClientAuthenticationMenuOpen = false;
   bool _isOauth2AuthRequestKeyMenuOpen = false;
   int _oauth2AuthRequestKeyMenuIndex = -1;
+  bool _isOauth1SignatureMethodMenuOpen = false;
   TapGestureRecognizer? _authDocsRecognizer;
 
   TapGestureRecognizer
@@ -1177,6 +1279,99 @@ class _AuthTabState extends State<_AuthTab> {
                                 size: CButtonSize.md,
                                 expand: true,
                                 onTap: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.oauth1)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Builder(
+                                builder: (context) => _oauth2DropdownRow(
+                                  tokens: tokens,
+                                  label: 'Signature Method',
+                                  value: widget.oauth1SignatureMethod.label,
+                                  isOpen: _isOauth1SignatureMethodMenuOpen,
+                                  onTap: () =>
+                                      _openOauth1SignatureMethodMenu(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'oauth1-consumer-key',
+                                label: 'Consumer Key',
+                                value: widget.oauth1ConsumerKey,
+                                onChanged: widget.onOauth1ConsumerKeyChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'oauth1-consumer-secret',
+                                label: 'Consumer Secret',
+                                value: widget.oauth1ConsumerSecret,
+                                onChanged: widget.onOauth1ConsumerSecretChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'oauth1-access-token',
+                                label: 'Access Token',
+                                value: widget.oauth1AccessToken,
+                                onChanged: widget.onOauth1AccessTokenChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'oauth1-token-secret',
+                                label: 'Token Secret',
+                                value: widget.oauth1TokenSecret,
+                                onChanged: widget.onOauth1TokenSecretChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _oauth1AdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CCheckbox(
+                                  value: widget.oauth1IncludeBodyHash,
+                                  label: 'Include body hash',
+                                  onChange:
+                                      widget.onOauth1IncludeBodyHashChanged,
+                                ),
                               ),
                             ],
                           ),
@@ -2235,6 +2430,99 @@ class _AuthTabState extends State<_AuthTab> {
       );
     } finally {
       if (mounted) setState(() => _isOauth2AuthRequestKeyMenuOpen = false);
+    }
+  }
+
+  Widget _oauth1AdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Postman auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-callback-url',
+          label: 'Callback URL',
+          value: widget.oauth1CallbackUrl,
+          onChanged: widget.onOauth1CallbackUrlChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-verifier',
+          label: 'Verifier',
+          value: widget.oauth1Verifier,
+          onChanged: widget.onOauth1VerifierChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-timestamp',
+          label: 'Timestamp',
+          value: widget.oauth1Timestamp,
+          onChanged: widget.onOauth1TimestampChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-nonce',
+          label: 'Nonce',
+          value: widget.oauth1Nonce,
+          onChanged: widget.onOauth1NonceChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-version',
+          label: 'Version',
+          value: widget.oauth1Version,
+          onChanged: widget.onOauth1VersionChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'oauth1-realm',
+          label: 'Realm',
+          value: widget.oauth1Realm,
+          hint: 'testrealm@example.com',
+          onChanged: widget.onOauth1RealmChanged,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openOauth1SignatureMethodMenu(BuildContext context) async {
+    if (_isOauth1SignatureMethodMenuOpen) return;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final position = renderBox.localToGlobal(Offset(0, renderBox.size.height));
+    setState(() => _isOauth1SignatureMethodMenuOpen = true);
+    try {
+      await CMenu.showAtPosition<WorkspaceOAuth1SignatureMethod>(
+        context: context,
+        position: position,
+        props: CMenuProps(
+          items: [
+            for (final method in WorkspaceOAuth1SignatureMethod.values)
+              CMenuItem(label: method.label, value: method),
+          ],
+          size: CMenuSize.sm,
+          minWidth: Breakpoint.asideLeftMinWidth,
+          maxWidth: Breakpoint.asideLeftMinWidth,
+          onSelect: (value) {
+            if (value is WorkspaceOAuth1SignatureMethod) {
+              widget.onOauth1SignatureMethodChanged(value);
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isOauth1SignatureMethodMenuOpen = false);
     }
   }
 
