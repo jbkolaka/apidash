@@ -65,6 +65,15 @@ extension WorkspaceDigestAlgorithmX on WorkspaceDigestAlgorithm {
   };
 }
 
+enum WorkspaceHawkAlgorithm { sha256, sha1 }
+
+extension WorkspaceHawkAlgorithmX on WorkspaceHawkAlgorithm {
+  String get label => switch (this) {
+    WorkspaceHawkAlgorithm.sha256 => 'SHA-256',
+    WorkspaceHawkAlgorithm.sha1 => 'SHA-1',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -113,6 +122,15 @@ class WorkspaceRequest {
     this.digestNonceCount = '',
     this.digestClientNonce = '',
     this.digestOpaque = '',
+    this.hawkAuthId = '',
+    this.hawkAuthKey = '',
+    this.hawkAlgorithm = WorkspaceHawkAlgorithm.sha256,
+    this.hawkUser = '',
+    this.hawkNano = '',
+    this.hawkExt = '',
+    this.hawkAppDig = '',
+    this.hawkTimestamp = '',
+    this.hawkIncludePayloadHash = false,
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -139,6 +157,15 @@ class WorkspaceRequest {
   final String digestNonceCount;
   final String digestClientNonce;
   final String digestOpaque;
+  final String hawkAuthId;
+  final String hawkAuthKey;
+  final WorkspaceHawkAlgorithm hawkAlgorithm;
+  final String hawkUser;
+  final String hawkNano;
+  final String hawkExt;
+  final String hawkAppDig;
+  final String hawkTimestamp;
+  final bool hawkIncludePayloadHash;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -165,6 +192,15 @@ class WorkspaceRequest {
     String? digestNonceCount,
     String? digestClientNonce,
     String? digestOpaque,
+    String? hawkAuthId,
+    String? hawkAuthKey,
+    WorkspaceHawkAlgorithm? hawkAlgorithm,
+    String? hawkUser,
+    String? hawkNano,
+    String? hawkExt,
+    String? hawkAppDig,
+    String? hawkTimestamp,
+    bool? hawkIncludePayloadHash,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -191,6 +227,16 @@ class WorkspaceRequest {
       digestNonceCount: digestNonceCount ?? this.digestNonceCount,
       digestClientNonce: digestClientNonce ?? this.digestClientNonce,
       digestOpaque: digestOpaque ?? this.digestOpaque,
+      hawkAuthId: hawkAuthId ?? this.hawkAuthId,
+      hawkAuthKey: hawkAuthKey ?? this.hawkAuthKey,
+      hawkAlgorithm: hawkAlgorithm ?? this.hawkAlgorithm,
+      hawkUser: hawkUser ?? this.hawkUser,
+      hawkNano: hawkNano ?? this.hawkNano,
+      hawkExt: hawkExt ?? this.hawkExt,
+      hawkAppDig: hawkAppDig ?? this.hawkAppDig,
+      hawkTimestamp: hawkTimestamp ?? this.hawkTimestamp,
+      hawkIncludePayloadHash:
+          hawkIncludePayloadHash ?? this.hawkIncludePayloadHash,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
