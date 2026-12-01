@@ -139,6 +139,32 @@ extension WorkspaceAwsSignatureSourceX on WorkspaceAwsSignatureSource {
   };
 }
 
+enum WorkspaceAsapAlgorithm {
+  rs256,
+  rs384,
+  rs512,
+  ps256,
+  ps384,
+  ps512,
+  es256,
+  es384,
+  es512,
+}
+
+extension WorkspaceAsapAlgorithmX on WorkspaceAsapAlgorithm {
+  String get label => switch (this) {
+    WorkspaceAsapAlgorithm.rs256 => 'RS256',
+    WorkspaceAsapAlgorithm.rs384 => 'RS384',
+    WorkspaceAsapAlgorithm.rs512 => 'RS512',
+    WorkspaceAsapAlgorithm.ps256 => 'PS256',
+    WorkspaceAsapAlgorithm.ps384 => 'PS384',
+    WorkspaceAsapAlgorithm.ps512 => 'PS512',
+    WorkspaceAsapAlgorithm.es256 => 'ES256',
+    WorkspaceAsapAlgorithm.es384 => 'ES384',
+    WorkspaceAsapAlgorithm.es512 => 'ES512',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -253,6 +279,14 @@ class WorkspaceRequest {
     this.ntlmPassword = '',
     this.ntlmDomain = '',
     this.ntlmWorkstation = '',
+    this.asapAlgorithm = WorkspaceAsapAlgorithm.rs256,
+    this.asapIssuer = '',
+    this.asapAudience = '',
+    this.asapKeyId = '',
+    this.asapPrivateKey = '',
+    this.asapSubject = '',
+    this.asapAdditionalClaims = '',
+    this.asapExpiry = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -336,6 +370,14 @@ class WorkspaceRequest {
   final String ntlmPassword;
   final String ntlmDomain;
   final String ntlmWorkstation;
+  final WorkspaceAsapAlgorithm asapAlgorithm;
+  final String asapIssuer;
+  final String asapAudience;
+  final String asapKeyId;
+  final String asapPrivateKey;
+  final String asapSubject;
+  final String asapAdditionalClaims;
+  final String asapExpiry;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -419,6 +461,14 @@ class WorkspaceRequest {
     String? ntlmPassword,
     String? ntlmDomain,
     String? ntlmWorkstation,
+    WorkspaceAsapAlgorithm? asapAlgorithm,
+    String? asapIssuer,
+    String? asapAudience,
+    String? asapKeyId,
+    String? asapPrivateKey,
+    String? asapSubject,
+    String? asapAdditionalClaims,
+    String? asapExpiry,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -511,6 +561,14 @@ class WorkspaceRequest {
       ntlmPassword: ntlmPassword ?? this.ntlmPassword,
       ntlmDomain: ntlmDomain ?? this.ntlmDomain,
       ntlmWorkstation: ntlmWorkstation ?? this.ntlmWorkstation,
+      asapAlgorithm: asapAlgorithm ?? this.asapAlgorithm,
+      asapIssuer: asapIssuer ?? this.asapIssuer,
+      asapAudience: asapAudience ?? this.asapAudience,
+      asapKeyId: asapKeyId ?? this.asapKeyId,
+      asapPrivateKey: asapPrivateKey ?? this.asapPrivateKey,
+      asapSubject: asapSubject ?? this.asapSubject,
+      asapAdditionalClaims: asapAdditionalClaims ?? this.asapAdditionalClaims,
+      asapExpiry: asapExpiry ?? this.asapExpiry,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
