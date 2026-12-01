@@ -329,6 +329,30 @@ class _WorkSpaceState extends State<WorkSpace> {
                       _updateActiveRequest(
                         request.copyWith(oauth1IncludeBodyHash: value),
                       ),
+                  onAkamaiAccessTokenChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiAccessToken: value),
+                  ),
+                  onAkamaiClientTokenChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiClientToken: value),
+                  ),
+                  onAkamaiClientSecretChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiClientSecret: value),
+                  ),
+                  onAkamaiNonceChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiNonce: value),
+                  ),
+                  onAkamaiTimestampChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiTimestamp: value),
+                  ),
+                  onAkamaiBaseUrlChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiBaseUrl: value),
+                  ),
+                  onAkamaiHeadersToSignChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiHeadersToSign: value),
+                  ),
+                  onAkamaiMaxBodySizeChanged: (value) => _updateActiveRequest(
+                    request.copyWith(akamaiMaxBodySize: value),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
