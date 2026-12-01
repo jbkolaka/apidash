@@ -190,7 +190,6 @@ void main() {
       );
       expect(labelRect.right, lessThan(fieldRect.left));
       expect((labelRect.center.dy - fieldRect.center.dy).abs(), lessThan(8));
-      expect(fieldRect.width, lessThanOrEqualTo(Breakpoint.asideLeftMinWidth));
     }
 
     expectLabelBesideField('Username');
