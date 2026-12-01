@@ -249,6 +249,10 @@ class WorkspaceRequest {
     this.awsRegion = '',
     this.awsServiceName = '',
     this.awsSessionToken = '',
+    this.ntlmUsername = '',
+    this.ntlmPassword = '',
+    this.ntlmDomain = '',
+    this.ntlmWorkstation = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -328,6 +332,10 @@ class WorkspaceRequest {
   final String awsRegion;
   final String awsServiceName;
   final String awsSessionToken;
+  final String ntlmUsername;
+  final String ntlmPassword;
+  final String ntlmDomain;
+  final String ntlmWorkstation;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -407,6 +415,10 @@ class WorkspaceRequest {
     String? awsRegion,
     String? awsServiceName,
     String? awsSessionToken,
+    String? ntlmUsername,
+    String? ntlmPassword,
+    String? ntlmDomain,
+    String? ntlmWorkstation,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -495,6 +507,10 @@ class WorkspaceRequest {
       awsRegion: awsRegion ?? this.awsRegion,
       awsServiceName: awsServiceName ?? this.awsServiceName,
       awsSessionToken: awsSessionToken ?? this.awsSessionToken,
+      ntlmUsername: ntlmUsername ?? this.ntlmUsername,
+      ntlmPassword: ntlmPassword ?? this.ntlmPassword,
+      ntlmDomain: ntlmDomain ?? this.ntlmDomain,
+      ntlmWorkstation: ntlmWorkstation ?? this.ntlmWorkstation,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
