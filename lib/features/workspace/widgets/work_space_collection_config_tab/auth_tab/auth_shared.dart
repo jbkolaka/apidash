@@ -35,4 +35,96 @@ extension AuthShared on _AuthTabState {
       ],
     );
   }
+
+  Widget _buildBasicAuthForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'basic',
+                label: 'Username',
+                value: widget.username,
+                onChanged: widget.onUsernameChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'basic',
+                label: 'Password',
+                value: widget.password,
+                obscureText: true,
+                onChanged: widget.onPasswordChanged,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBearerTokenForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'bearer',
+                label: 'Token',
+                value: widget.token,
+                hint: 'Paste bearer token here',
+                onChanged: widget.onTokenChanged,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildApiKeyForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'api-key-name',
+                label: 'Key',
+                value: widget.apiKeyName,
+                onChanged: widget.onApiKeyNameChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'api-key-value',
+                label: 'Value',
+                value: widget.apiKeyValue,
+                onChanged: widget.onApiKeyValueChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _apiKeyAddToRow(tokens),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
