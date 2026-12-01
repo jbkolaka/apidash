@@ -89,6 +89,15 @@ void main() {
             onDigestNonceCountChanged: (_) {},
             onDigestClientNonceChanged: (_) {},
             onDigestOpaqueChanged: (_) {},
+            onHawkAuthIdChanged: (_) {},
+            onHawkAuthKeyChanged: (_) {},
+            onHawkAlgorithmChanged: (_) {},
+            onHawkUserChanged: (_) {},
+            onHawkNanoChanged: (_) {},
+            onHawkExtChanged: (_) {},
+            onHawkAppDigChanged: (_) {},
+            onHawkTimestampChanged: (_) {},
+            onHawkIncludePayloadHashChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
@@ -185,6 +194,15 @@ void main() {
             onDigestNonceCountChanged: (_) {},
             onDigestClientNonceChanged: (_) {},
             onDigestOpaqueChanged: (_) {},
+            onHawkAuthIdChanged: (_) {},
+            onHawkAuthKeyChanged: (_) {},
+            onHawkAlgorithmChanged: (_) {},
+            onHawkUserChanged: (_) {},
+            onHawkNanoChanged: (_) {},
+            onHawkExtChanged: (_) {},
+            onHawkAppDigChanged: (_) {},
+            onHawkTimestampChanged: (_) {},
+            onHawkIncludePayloadHashChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
@@ -238,6 +256,144 @@ void main() {
     expect(addTos, [WorkspaceApiKeyAddTo.queryParam]);
   });
 
+  testWidgets('hawk auth shows fields, advanced accordion, and payload hash', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final authIds = <String>[];
+    final authKeys = <String>[];
+    final algorithms = <WorkspaceHawkAlgorithm>[];
+    final users = <String>[];
+    final nanos = <String>[];
+    final exts = <String>[];
+    final appDigs = <String>[];
+    final timestamps = <String>[];
+    final payloadHashes = <bool>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkSpaceConfigTabs(
+            request: workspaceSeedRequests().first.copyWith(
+              authType: WorkspaceAuthType.hawkAuthentication,
+              hawkAuthId: 'hawk-id-1',
+              hawkAuthKey: 'hawk-key-1',
+            ),
+            onQueryParamsChanged: (_) {},
+            onHeadersChanged: (_) {},
+            onAuthTypeChanged: (_) {},
+            onBearerTokenChanged: (_) {},
+            onBasicUsernameChanged: (_) {},
+            onBasicPasswordChanged: (_) {},
+            onApiKeyNameChanged: (_) {},
+            onApiKeyValueChanged: (_) {},
+            onApiKeyAddToChanged: (_) {},
+            onDigestUsernameChanged: (_) {},
+            onDigestPasswordChanged: (_) {},
+            onDigestRealmChanged: (_) {},
+            onDigestNonceChanged: (_) {},
+            onDigestAlgorithmChanged: (_) {},
+            onDigestQopChanged: (_) {},
+            onDigestNonceCountChanged: (_) {},
+            onDigestClientNonceChanged: (_) {},
+            onDigestOpaqueChanged: (_) {},
+            onHawkAuthIdChanged: authIds.add,
+            onHawkAuthKeyChanged: authKeys.add,
+            onHawkAlgorithmChanged: algorithms.add,
+            onHawkUserChanged: users.add,
+            onHawkNanoChanged: nanos.add,
+            onHawkExtChanged: exts.add,
+            onHawkAppDigChanged: appDigs.add,
+            onHawkTimestampChanged: timestamps.add,
+            onHawkIncludePayloadHashChanged: payloadHashes.add,
+            onBodyTypeChanged: (_) {},
+            onBodyChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Hawk Auth ID'), findsNWidgets(2));
+    expect(find.text('Hawk Auth Key'), findsNWidgets(2));
+    expect(find.text('Algorithm'), findsOneWidget);
+    expect(find.text('SHA-256'), findsOneWidget);
+    expect(find.byType(CAccordion), findsOneWidget);
+    expect(find.text('Advanced configuration'), findsOneWidget);
+    expect(find.text('user'), findsNothing);
+    expect(find.byType(CCheckbox), findsOneWidget);
+    expect(find.text('Include payload hash'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(CCheckbox)).dx,
+      tester.getTopLeft(find.text('Hawk Auth ID').first).dx,
+    );
+
+    await tester.tap(find.text('Advanced configuration'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CTextField), findsNWidgets(7));
+    expect(find.text('user'), findsNWidgets(2));
+    expect(find.text('nano'), findsNWidgets(2));
+    expect(find.text('ext'), findsNWidgets(2));
+    expect(find.text('appdig'), findsNWidgets(2));
+    expect(find.text('Time stamp'), findsNWidgets(2));
+
+    Future<void> enterHawkField(String label, String value) async {
+      final field = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CTextField && widget.semanticLabel == label,
+        ),
+        matching: find.byType(EditableText),
+      );
+      expect(field, findsOneWidget);
+      await tester.enterText(field, value);
+    }
+
+    await enterHawkField('Hawk Auth ID', 'hawk-id-2');
+    await enterHawkField('Hawk Auth Key', 'hawk-key-2');
+    await enterHawkField('user', 'hawk-user-2');
+    await enterHawkField('nano', 'hawk-nano-2');
+    await enterHawkField('ext', 'hawk-ext-2');
+    await enterHawkField('appdig', 'hawk-appdig-2');
+    await enterHawkField('Time stamp', 'hawk-time-2');
+
+    expect(authIds, ['hawk-id-2']);
+    expect(authKeys, ['hawk-key-2']);
+    expect(users, ['hawk-user-2']);
+    expect(nanos, ['hawk-nano-2']);
+    expect(exts, ['hawk-ext-2']);
+    expect(appDigs, ['hawk-appdig-2']);
+    expect(timestamps, ['hawk-time-2']);
+
+    await tester.tap(find.text('SHA-256'));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<CMenu>(find.byType(CMenu));
+    expect(menu.props.items.whereType<CMenuItem>().map((item) => item.label), [
+      'SHA-256',
+      'SHA-1',
+    ]);
+    expect(
+      menu.props.items.whereType<CMenuItem>(),
+      everyElement((item) => item.icon == null),
+    );
+
+    await tester.tap(find.text('SHA-1').last);
+    await tester.pumpAndSettle();
+
+    expect(algorithms, [WorkspaceHawkAlgorithm.sha1]);
+
+    await tester.tap(find.text('Include payload hash'));
+    await tester.pumpAndSettle();
+
+    expect(payloadHashes, [true]);
+  });
+
   testWidgets('digest auth shows advanced fields in an accordion', (
     tester,
   ) async {
@@ -285,6 +441,15 @@ void main() {
             onDigestNonceCountChanged: nonceCounts.add,
             onDigestClientNonceChanged: clientNonces.add,
             onDigestOpaqueChanged: opaques.add,
+            onHawkAuthIdChanged: (_) {},
+            onHawkAuthKeyChanged: (_) {},
+            onHawkAlgorithmChanged: (_) {},
+            onHawkUserChanged: (_) {},
+            onHawkNanoChanged: (_) {},
+            onHawkExtChanged: (_) {},
+            onHawkAppDigChanged: (_) {},
+            onHawkTimestampChanged: (_) {},
+            onHawkIncludePayloadHashChanged: (_) {},
             onBodyTypeChanged: (_) {},
             onBodyChanged: (_) {},
           ),
