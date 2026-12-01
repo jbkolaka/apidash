@@ -32,5 +32,48 @@ extension AuthNtlm on _AuthTabState {
     );
   }
 
-
+  Widget _buildNtlmAuthenticationForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'ntlm-username',
+                label: 'Username',
+                value: widget.ntlmUsername,
+                onChanged: widget.onNtlmUsernameChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'ntlm-password',
+                label: 'Password',
+                value: widget.ntlmPassword,
+                obscureText: true,
+                onChanged: widget.onNtlmPasswordChanged,
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _ntlmAdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
