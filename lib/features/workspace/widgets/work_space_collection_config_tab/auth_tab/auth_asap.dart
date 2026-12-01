@@ -105,5 +105,105 @@ extension AuthAsap on _AuthTabState {
     }
   }
 
-
+  Widget _buildAsapForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Builder(
+                builder: (context) => _oauth2DropdownRow(
+                  tokens: tokens,
+                  label: 'Algorithm',
+                  value: widget.asapAlgorithm.label,
+                  isOpen: _isAsapAlgorithmMenuOpen,
+                  onTap: () => _openAsapAlgorithmMenu(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'asap-issuer',
+                label: 'Issuer',
+                value: widget.asapIssuer,
+                onChanged: widget.onAsapIssuerChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'asap-audience',
+                label: 'Audience',
+                value: widget.asapAudience,
+                onChanged: widget.onAsapAudienceChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'asap-key-id',
+                label: 'Key ID',
+                value: widget.asapKeyId,
+                onChanged: widget.onAsapKeyIdChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              Text(
+                'Private key',
+                style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+              ),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
+              CButton(
+                label: 'Select File',
+                size: CButtonSize.sm,
+                kind: CButtonKind.secondary,
+                onTap: () {},
+              ),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
+              Container(
+                height: 120,
+                decoration: BoxDecoration(
+                  color: tokens.field01,
+                  border: Border.all(color: tokens.borderSubtle01),
+                ),
+                child: TextField(
+                  controller: TextEditingController(
+                    text: widget.asapPrivateKey,
+                  ),
+                  maxLines: 5,
+                  onChanged: widget.onAsapPrivateKeyChanged,
+                  style: TypeScale.bodyCompact01.copyWith(
+                    color: tokens.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '-----BEGIN PRIVATE KEY-----',
+                    hintStyle: TypeScale.bodyCompact01.copyWith(
+                      color: tokens.textPlaceholder,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.all(
+                      Spacing.v8px05remSpacing03,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Optional',
+                      content: _asapOptionalContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
