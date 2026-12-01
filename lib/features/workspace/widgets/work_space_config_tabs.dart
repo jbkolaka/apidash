@@ -82,6 +82,10 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onAwsRegionChanged,
     required this.onAwsServiceNameChanged,
     required this.onAwsSessionTokenChanged,
+    required this.onNtlmUsernameChanged,
+    required this.onNtlmPasswordChanged,
+    required this.onNtlmDomainChanged,
+    required this.onNtlmWorkstationChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -161,6 +165,10 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onAwsRegionChanged;
   final ValueChanged<String> onAwsServiceNameChanged;
   final ValueChanged<String> onAwsSessionTokenChanged;
+  final ValueChanged<String> onNtlmUsernameChanged;
+  final ValueChanged<String> onNtlmPasswordChanged;
+  final ValueChanged<String> onNtlmDomainChanged;
+  final ValueChanged<String> onNtlmWorkstationChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -289,6 +297,10 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 awsRegion: request.awsRegion,
                 awsServiceName: request.awsServiceName,
                 awsSessionToken: request.awsSessionToken,
+                ntlmUsername: request.ntlmUsername,
+                ntlmPassword: request.ntlmPassword,
+                ntlmDomain: request.ntlmDomain,
+                ntlmWorkstation: request.ntlmWorkstation,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -370,6 +382,10 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onAwsRegionChanged: widget.onAwsRegionChanged,
                 onAwsServiceNameChanged: widget.onAwsServiceNameChanged,
                 onAwsSessionTokenChanged: widget.onAwsSessionTokenChanged,
+                onNtlmUsernameChanged: widget.onNtlmUsernameChanged,
+                onNtlmPasswordChanged: widget.onNtlmPasswordChanged,
+                onNtlmDomainChanged: widget.onNtlmDomainChanged,
+                onNtlmWorkstationChanged: widget.onNtlmWorkstationChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -597,6 +613,10 @@ class _AuthTab extends StatefulWidget {
     required this.awsRegion,
     required this.awsServiceName,
     required this.awsSessionToken,
+    required this.ntlmUsername,
+    required this.ntlmPassword,
+    required this.ntlmDomain,
+    required this.ntlmWorkstation,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -666,6 +686,10 @@ class _AuthTab extends StatefulWidget {
     required this.onAwsRegionChanged,
     required this.onAwsServiceNameChanged,
     required this.onAwsSessionTokenChanged,
+    required this.onNtlmUsernameChanged,
+    required this.onNtlmPasswordChanged,
+    required this.onNtlmDomainChanged,
+    required this.onNtlmWorkstationChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -737,6 +761,10 @@ class _AuthTab extends StatefulWidget {
   final String awsRegion;
   final String awsServiceName;
   final String awsSessionToken;
+  final String ntlmUsername;
+  final String ntlmPassword;
+  final String ntlmDomain;
+  final String ntlmWorkstation;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -809,6 +837,10 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onAwsRegionChanged;
   final ValueChanged<String> onAwsServiceNameChanged;
   final ValueChanged<String> onAwsSessionTokenChanged;
+  final ValueChanged<String> onNtlmUsernameChanged;
+  final ValueChanged<String> onNtlmPasswordChanged;
+  final ValueChanged<String> onNtlmDomainChanged;
+  final ValueChanged<String> onNtlmWorkstationChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -1604,6 +1636,56 @@ class _AuthTabState extends State<_AuthTab> {
                                     CAccordionItem(
                                       title: 'Advanced configuration',
                                       content: _awsAdvancedContent(tokens),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType ==
+                      WorkspaceAuthType.ntlmAuthentication)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'ntlm-username',
+                                label: 'Username',
+                                value: widget.ntlmUsername,
+                                onChanged: widget.onNtlmUsernameChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'ntlm-password',
+                                label: 'Password',
+                                value: widget.ntlmPassword,
+                                obscureText: true,
+                                onChanged: widget.onNtlmPasswordChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _ntlmAdvancedContent(tokens),
                                     ),
                                   ],
                                 ),
@@ -2917,6 +2999,37 @@ class _AuthTabState extends State<_AuthTab> {
     } finally {
       if (mounted) setState(() => _isAwsSignatureSourceMenuOpen = false);
     }
+  }
+
+  Widget _ntlmAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Postman auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'ntlm-domain',
+          label: 'Domain',
+          value: widget.ntlmDomain,
+          hint: 'e.g. example.com',
+          onChanged: widget.onNtlmDomainChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'ntlm-workstation',
+          label: 'Workstation',
+          value: widget.ntlmWorkstation,
+          hint: 'e.g. John-PC',
+          onChanged: widget.onNtlmWorkstationChanged,
+        ),
+      ],
+    );
   }
 
   Widget _credentialFieldRow({
