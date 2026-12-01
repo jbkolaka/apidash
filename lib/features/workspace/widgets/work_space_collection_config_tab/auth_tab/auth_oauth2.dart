@@ -519,5 +519,181 @@ extension AuthOauth2 on _AuthTabState {
     }
   }
 
-
+  Widget _buildOauth2Form(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Token',
+                style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+              ),
+              const SizedBox(height: Spacing.v8px05remSpacing03),
+              Builder(
+                builder: (context) => _oauth2DropdownRow(
+                  tokens: tokens,
+                  label: 'Token',
+                  value: 'Available Tokens',
+                  isOpen: _isOauth2TokenMenuOpen,
+                  onTap: () => _openOauth2TokenMenu(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-token',
+                label: 'Token',
+                value: widget.oauth2CurrentToken,
+                hint: 'No Tokens Available',
+                onChanged: widget.onOauth2CurrentTokenChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-header-prefix',
+                label: 'Header Prefix',
+                value: widget.oauth2HeaderPrefix,
+                onChanged: widget.onOauth2HeaderPrefixChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _oauth2ToggleRow(
+                tokens: tokens,
+                label: 'Auto-refresh Token',
+                value: widget.oauth2AutoRefreshToken,
+                description:
+                    'Automatically refresh the access token '
+                    'before it expires.',
+                onChanged: widget.onOauth2AutoRefreshTokenChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _oauth2ToggleRow(
+                tokens: tokens,
+                label: 'Share Token',
+                value: widget.oauth2ShareToken,
+                description: 'Share this token with child requests.',
+                onChanged: widget.onOauth2ShareTokenChanged,
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              Text(
+                'Configure New Token',
+                style: TypeScale.heading03.copyWith(color: tokens.textPrimary),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-token-name',
+                label: 'Token Name',
+                value: widget.oauth2TokenName,
+                hint: 'Enter a token name...',
+                onChanged: widget.onOauth2TokenNameChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              Builder(
+                builder: (context) => _oauth2DropdownRow(
+                  tokens: tokens,
+                  label: 'Grant type',
+                  value: widget.oauth2GrantType.label,
+                  isOpen: _isOauth2GrantTypeMenuOpen,
+                  onTap: () => _openOauth2GrantTypeMenu(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-callback-url',
+                label: 'Callback URL',
+                value: widget.oauth2CallbackUrl,
+                onChanged: widget.onOauth2CallbackUrlChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-auth-url',
+                label: 'Auth URL',
+                value: widget.oauth2AuthUrl,
+                onChanged: widget.onOauth2AuthUrlChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-access-token-url',
+                label: 'Access Token URL',
+                value: widget.oauth2AccessTokenUrl,
+                onChanged: widget.onOauth2AccessTokenUrlChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-client-id',
+                label: 'Client ID',
+                value: widget.oauth2ClientId,
+                onChanged: widget.onOauth2ClientIdChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-client-secret',
+                label: 'Client Secret',
+                value: widget.oauth2ClientSecret,
+                obscureText: true,
+                onChanged: widget.onOauth2ClientSecretChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-scope',
+                label: 'Scope',
+                value: widget.oauth2Scope,
+                hint: 'e.g. read:org',
+                onChanged: widget.onOauth2ScopeChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'oauth2-state',
+                label: 'State',
+                value: widget.oauth2State,
+                onChanged: widget.onOauth2StateChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              Builder(
+                builder: (context) => _oauth2DropdownRow(
+                  tokens: tokens,
+                  label: 'Client Authentication',
+                  value: widget.oauth2ClientAuthentication.label,
+                  isOpen: _isOauth2ClientAuthenticationMenuOpen,
+                  onTap: () => _openOauth2ClientAuthenticationMenu(context),
+                ),
+              ),
+              const SizedBox(height: Spacing.v24px15remSpacing06),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _oauth2AdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              CButton(
+                label: 'Get new access token',
+                kind: CButtonKind.primary,
+                size: CButtonSize.md,
+                expand: true,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
