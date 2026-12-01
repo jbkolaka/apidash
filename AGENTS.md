@@ -293,6 +293,7 @@ Hive boxes:
 - Desktop uses `Dashboard` with a navigation rail and `IndexedStack`.
 - Mobile uses `MobileDashboard`, `PageBranch`, bottom navigation, and mobile-specific request/response pages.
 - `HomePage` switches between `DashboardSplitView` and mobile `RequestResponsePage` using `context.isMediumWindow`.
+- Workspace params and headers tabs use `CDataTable` for their key/value rows.
 - Reusable design primitives belong in `packages/apidash_design_system`.
 - Draggable panel resizing uses `CResizeHandle` in `lib/core/components/resize_handle/`; its visible divider line is 1px while the hit area stays 12px. The shell navigation panel and the workspace collections/AI dock use flex parts of 100 in local `ValueNotifier`s; drag deltas convert to parts, the content pane absorbs the remainder, and only the layout notifies so drag frames do not rebuild the workbench. Workspace side panels keep a minimum part count derived from the Carbon aside width.
 - Feature widgets belong near their feature under `lib/screens/` or in `lib/widgets/` when they are truly reusable.
