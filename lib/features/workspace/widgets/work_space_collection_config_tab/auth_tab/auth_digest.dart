@@ -160,5 +160,48 @@ extension AuthDigest on _AuthTabState {
     }
   }
 
-
+  Widget _buildDigestAuthForm(AppThemeTokens tokens) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.v16px1remSpacing05),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'digest',
+                label: 'Username',
+                value: widget.digestUsername,
+                onChanged: widget.onDigestUsernameChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              _credentialFieldRow(
+                tokens: tokens,
+                keyPrefix: 'digest',
+                label: 'Password',
+                value: widget.digestPassword,
+                obscureText: true,
+                onChanged: widget.onDigestPasswordChanged,
+              ),
+              const SizedBox(height: Spacing.v16px1remSpacing05),
+              CAccordion(
+                props: CAccordionProps(
+                  size: CAccordionSize.sm,
+                  items: [
+                    CAccordionItem(
+                      title: 'Advanced configuration',
+                      content: _digestAdvancedContent(tokens),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
