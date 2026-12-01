@@ -368,6 +368,17 @@ class _WorkSpaceState extends State<WorkSpace> {
                   onAwsSessionTokenChanged: (value) => _updateActiveRequest(
                     request.copyWith(awsSessionToken: value),
                   ),
+                  onNtlmUsernameChanged: (value) => _updateActiveRequest(
+                    request.copyWith(ntlmUsername: value),
+                  ),
+                  onNtlmPasswordChanged: (value) => _updateActiveRequest(
+                    request.copyWith(ntlmPassword: value),
+                  ),
+                  onNtlmDomainChanged: (value) =>
+                      _updateActiveRequest(request.copyWith(ntlmDomain: value)),
+                  onNtlmWorkstationChanged: (value) => _updateActiveRequest(
+                    request.copyWith(ntlmWorkstation: value),
+                  ),
                   onBodyTypeChanged: (type) =>
                       _updateActiveRequest(request.copyWith(bodyType: type)),
                   onBodyChanged: (body) =>
