@@ -165,6 +165,38 @@ extension WorkspaceAsapAlgorithmX on WorkspaceAsapAlgorithm {
   };
 }
 
+enum WorkspaceJwtAlgorithm {
+  hs256,
+  hs384,
+  hs512,
+  rs256,
+  rs384,
+  rs512,
+  ps256,
+  ps384,
+  ps512,
+  es256,
+  es384,
+  es512,
+}
+
+extension WorkspaceJwtAlgorithmX on WorkspaceJwtAlgorithm {
+  String get label => switch (this) {
+    WorkspaceJwtAlgorithm.hs256 => 'HS256',
+    WorkspaceJwtAlgorithm.hs384 => 'HS384',
+    WorkspaceJwtAlgorithm.hs512 => 'HS512',
+    WorkspaceJwtAlgorithm.rs256 => 'RS256',
+    WorkspaceJwtAlgorithm.rs384 => 'RS384',
+    WorkspaceJwtAlgorithm.rs512 => 'RS512',
+    WorkspaceJwtAlgorithm.ps256 => 'PS256',
+    WorkspaceJwtAlgorithm.ps384 => 'PS384',
+    WorkspaceJwtAlgorithm.ps512 => 'PS512',
+    WorkspaceJwtAlgorithm.es256 => 'ES256',
+    WorkspaceJwtAlgorithm.es384 => 'ES384',
+    WorkspaceJwtAlgorithm.es512 => 'ES512',
+  };
+}
+
 enum WorkspaceBodyType { none, json }
 
 @immutable
@@ -287,6 +319,12 @@ class WorkspaceRequest {
     this.asapSubject = '',
     this.asapAdditionalClaims = '',
     this.asapExpiry = '',
+    this.jwtAlgorithm = WorkspaceJwtAlgorithm.hs256,
+    this.jwtSecret = '',
+    this.jwtSecretBase64Encoded = false,
+    this.jwtPayload = '',
+    this.jwtRequestHeaderPrefix = 'Bearer',
+    this.jwtHeaders = '',
     this.bodyType = WorkspaceBodyType.none,
     this.rawBody = '',
   });
@@ -378,6 +416,12 @@ class WorkspaceRequest {
   final String asapSubject;
   final String asapAdditionalClaims;
   final String asapExpiry;
+  final WorkspaceJwtAlgorithm jwtAlgorithm;
+  final String jwtSecret;
+  final bool jwtSecretBase64Encoded;
+  final String jwtPayload;
+  final String jwtRequestHeaderPrefix;
+  final String jwtHeaders;
   final WorkspaceBodyType bodyType;
   final String rawBody;
 
@@ -469,6 +513,12 @@ class WorkspaceRequest {
     String? asapSubject,
     String? asapAdditionalClaims,
     String? asapExpiry,
+    WorkspaceJwtAlgorithm? jwtAlgorithm,
+    String? jwtSecret,
+    bool? jwtSecretBase64Encoded,
+    String? jwtPayload,
+    String? jwtRequestHeaderPrefix,
+    String? jwtHeaders,
     WorkspaceBodyType? bodyType,
     String? rawBody,
   }) {
@@ -569,6 +619,14 @@ class WorkspaceRequest {
       asapSubject: asapSubject ?? this.asapSubject,
       asapAdditionalClaims: asapAdditionalClaims ?? this.asapAdditionalClaims,
       asapExpiry: asapExpiry ?? this.asapExpiry,
+      jwtAlgorithm: jwtAlgorithm ?? this.jwtAlgorithm,
+      jwtSecret: jwtSecret ?? this.jwtSecret,
+      jwtSecretBase64Encoded:
+          jwtSecretBase64Encoded ?? this.jwtSecretBase64Encoded,
+      jwtPayload: jwtPayload ?? this.jwtPayload,
+      jwtRequestHeaderPrefix:
+          jwtRequestHeaderPrefix ?? this.jwtRequestHeaderPrefix,
+      jwtHeaders: jwtHeaders ?? this.jwtHeaders,
       bodyType: bodyType ?? this.bodyType,
       rawBody: rawBody ?? this.rawBody,
     );
