@@ -68,6 +68,14 @@ class WorkSpaceConfigTabs extends StatefulWidget {
     required this.onOauth1VersionChanged,
     required this.onOauth1RealmChanged,
     required this.onOauth1IncludeBodyHashChanged,
+    required this.onAkamaiAccessTokenChanged,
+    required this.onAkamaiClientTokenChanged,
+    required this.onAkamaiClientSecretChanged,
+    required this.onAkamaiNonceChanged,
+    required this.onAkamaiTimestampChanged,
+    required this.onAkamaiBaseUrlChanged,
+    required this.onAkamaiHeadersToSignChanged,
+    required this.onAkamaiMaxBodySizeChanged,
     required this.onBodyTypeChanged,
     required this.onBodyChanged,
   });
@@ -133,6 +141,14 @@ class WorkSpaceConfigTabs extends StatefulWidget {
   final ValueChanged<String> onOauth1VersionChanged;
   final ValueChanged<String> onOauth1RealmChanged;
   final ValueChanged<bool> onOauth1IncludeBodyHashChanged;
+  final ValueChanged<String> onAkamaiAccessTokenChanged;
+  final ValueChanged<String> onAkamaiClientTokenChanged;
+  final ValueChanged<String> onAkamaiClientSecretChanged;
+  final ValueChanged<String> onAkamaiNonceChanged;
+  final ValueChanged<String> onAkamaiTimestampChanged;
+  final ValueChanged<String> onAkamaiBaseUrlChanged;
+  final ValueChanged<String> onAkamaiHeadersToSignChanged;
+  final ValueChanged<String> onAkamaiMaxBodySizeChanged;
   final ValueChanged<WorkspaceBodyType> onBodyTypeChanged;
   final ValueChanged<String> onBodyChanged;
 
@@ -247,6 +263,14 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 oauth1Version: request.oauth1Version,
                 oauth1Realm: request.oauth1Realm,
                 oauth1IncludeBodyHash: request.oauth1IncludeBodyHash,
+                akamaiAccessToken: request.akamaiAccessToken,
+                akamaiClientToken: request.akamaiClientToken,
+                akamaiClientSecret: request.akamaiClientSecret,
+                akamaiNonce: request.akamaiNonce,
+                akamaiTimestamp: request.akamaiTimestamp,
+                akamaiBaseUrl: request.akamaiBaseUrl,
+                akamaiHeadersToSign: request.akamaiHeadersToSign,
+                akamaiMaxBodySize: request.akamaiMaxBodySize,
                 onAuthTypeChanged: widget.onAuthTypeChanged,
                 onTokenChanged: widget.onBearerTokenChanged,
                 onUsernameChanged: widget.onBasicUsernameChanged,
@@ -313,6 +337,15 @@ class _WorkSpaceConfigTabsState extends State<WorkSpaceConfigTabs> {
                 onOauth1RealmChanged: widget.onOauth1RealmChanged,
                 onOauth1IncludeBodyHashChanged:
                     widget.onOauth1IncludeBodyHashChanged,
+                onAkamaiAccessTokenChanged: widget.onAkamaiAccessTokenChanged,
+                onAkamaiClientTokenChanged: widget.onAkamaiClientTokenChanged,
+                onAkamaiClientSecretChanged: widget.onAkamaiClientSecretChanged,
+                onAkamaiNonceChanged: widget.onAkamaiNonceChanged,
+                onAkamaiTimestampChanged: widget.onAkamaiTimestampChanged,
+                onAkamaiBaseUrlChanged: widget.onAkamaiBaseUrlChanged,
+                onAkamaiHeadersToSignChanged:
+                    widget.onAkamaiHeadersToSignChanged,
+                onAkamaiMaxBodySizeChanged: widget.onAkamaiMaxBodySizeChanged,
               ),
               _KeyValueTab(
                 title: 'Headers',
@@ -526,6 +559,14 @@ class _AuthTab extends StatefulWidget {
     required this.oauth1Version,
     required this.oauth1Realm,
     required this.oauth1IncludeBodyHash,
+    required this.akamaiAccessToken,
+    required this.akamaiClientToken,
+    required this.akamaiClientSecret,
+    required this.akamaiNonce,
+    required this.akamaiTimestamp,
+    required this.akamaiBaseUrl,
+    required this.akamaiHeadersToSign,
+    required this.akamaiMaxBodySize,
     required this.onAuthTypeChanged,
     required this.onTokenChanged,
     required this.onUsernameChanged,
@@ -581,6 +622,14 @@ class _AuthTab extends StatefulWidget {
     required this.onOauth1VersionChanged,
     required this.onOauth1RealmChanged,
     required this.onOauth1IncludeBodyHashChanged,
+    required this.onAkamaiAccessTokenChanged,
+    required this.onAkamaiClientTokenChanged,
+    required this.onAkamaiClientSecretChanged,
+    required this.onAkamaiNonceChanged,
+    required this.onAkamaiTimestampChanged,
+    required this.onAkamaiBaseUrlChanged,
+    required this.onAkamaiHeadersToSignChanged,
+    required this.onAkamaiMaxBodySizeChanged,
   });
 
   final WorkspaceAuthType authType;
@@ -638,6 +687,14 @@ class _AuthTab extends StatefulWidget {
   final String oauth1Version;
   final String oauth1Realm;
   final bool oauth1IncludeBodyHash;
+  final String akamaiAccessToken;
+  final String akamaiClientToken;
+  final String akamaiClientSecret;
+  final String akamaiNonce;
+  final String akamaiTimestamp;
+  final String akamaiBaseUrl;
+  final String akamaiHeadersToSign;
+  final String akamaiMaxBodySize;
   final ValueChanged<WorkspaceAuthType> onAuthTypeChanged;
   final ValueChanged<String> onTokenChanged;
   final ValueChanged<String> onUsernameChanged;
@@ -696,6 +753,14 @@ class _AuthTab extends StatefulWidget {
   final ValueChanged<String> onOauth1VersionChanged;
   final ValueChanged<String> onOauth1RealmChanged;
   final ValueChanged<bool> onOauth1IncludeBodyHashChanged;
+  final ValueChanged<String> onAkamaiAccessTokenChanged;
+  final ValueChanged<String> onAkamaiClientTokenChanged;
+  final ValueChanged<String> onAkamaiClientSecretChanged;
+  final ValueChanged<String> onAkamaiNonceChanged;
+  final ValueChanged<String> onAkamaiTimestampChanged;
+  final ValueChanged<String> onAkamaiBaseUrlChanged;
+  final ValueChanged<String> onAkamaiHeadersToSignChanged;
+  final ValueChanged<String> onAkamaiMaxBodySizeChanged;
 
   @override
   State<_AuthTab> createState() => _AuthTabState();
@@ -1371,6 +1436,65 @@ class _AuthTabState extends State<_AuthTab> {
                                   label: 'Include body hash',
                                   onChange:
                                       widget.onOauth1IncludeBodyHashChanged,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (widget.authType == WorkspaceAuthType.akamaiEdgegrid)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: Spacing.v16px1remSpacing05,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'akamai-access-token',
+                                label: 'Access Token',
+                                value: widget.akamaiAccessToken,
+                                onChanged: widget.onAkamaiAccessTokenChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'akamai-client-token',
+                                label: 'Client Token',
+                                value: widget.akamaiClientToken,
+                                onChanged: widget.onAkamaiClientTokenChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v16px1remSpacing05,
+                              ),
+                              _credentialFieldRow(
+                                tokens: tokens,
+                                keyPrefix: 'akamai-client-secret',
+                                label: 'Client Secret',
+                                value: widget.akamaiClientSecret,
+                                obscureText: true,
+                                onChanged: widget.onAkamaiClientSecretChanged,
+                              ),
+                              const SizedBox(
+                                height: Spacing.v24px15remSpacing06,
+                              ),
+                              CAccordion(
+                                props: CAccordionProps(
+                                  size: CAccordionSize.sm,
+                                  items: [
+                                    CAccordionItem(
+                                      title: 'Advanced configuration',
+                                      content: _akamaiAdvancedContent(tokens),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -2524,6 +2648,94 @@ class _AuthTabState extends State<_AuthTab> {
     } finally {
       if (mounted) setState(() => _isOauth1SignatureMethodMenuOpen = false);
     }
+  }
+
+  Widget _akamaiAdvancedContent(AppThemeTokens tokens) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Postman auto-generates default values for some of these fields '
+          'unless a value is specified.',
+          style: TypeScale.caption01.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'akamai-nonce',
+          label: 'Nonce',
+          value: widget.akamaiNonce,
+          onChanged: widget.onAkamaiNonceChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'akamai-timestamp',
+          label: 'Timestamp',
+          value: widget.akamaiTimestamp,
+          onChanged: widget.onAkamaiTimestampChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'akamai-base-url',
+          label: 'Base URL',
+          value: widget.akamaiBaseUrl,
+          onChanged: widget.onAkamaiBaseUrlChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        _credentialFieldRow(
+          tokens: tokens,
+          keyPrefix: 'akamai-headers-to-sign',
+          label: 'Headers to Sign',
+          value: widget.akamaiHeadersToSign,
+          onChanged: widget.onAkamaiHeadersToSignChanged,
+        ),
+        const SizedBox(height: Spacing.v16px1remSpacing05),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 88,
+              child: Text(
+                'Max Body Size',
+                style: TypeScale.label01.copyWith(color: tokens.textSecondary),
+              ),
+            ),
+            const SizedBox(width: Spacing.v8px05remSpacing03),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: Breakpoint.asideLeftMinWidth,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _ControlledTextField(
+                        key: ValueKey(
+                          'akamai-max-body-size-${widget.akamaiMaxBodySize}',
+                        ),
+                        initialValue: widget.akamaiMaxBodySize,
+                        semanticLabel: 'Max Body Size',
+                        hint: 'Max Body Size',
+                        onChanged: widget.onAkamaiMaxBodySizeChanged,
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.v8px05remSpacing03),
+                    Text(
+                      'bytes',
+                      style: TypeScale.bodyCompact01.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _credentialFieldRow({
